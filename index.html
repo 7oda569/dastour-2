@@ -1055,6 +1055,73 @@ OPFN.bw=function(d,w,h,a,sel){
   var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
   d[i]=d[i]+(L-d[i])*k;d[i+1]=d[i+1]+(L-d[i+1])*k;d[i+2]=d[i+2]+(L-d[i+2])*k}
  return d};
+
+OPFN.sclera=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var r=d[i],g=d[i+1],b=d[i+2],L=(r*0.299+g*0.587+b*0.114)/255;
+  if(L>0.45){var avg=(r+g+b)/3;
+   d[i]=r+(avg-r)*k*0.8;d[i+1]=g+(avg-g)*k*0.8;d[i+2]=b+(avg-b)*k*0.8;
+   d[i]+=(255-d[i])*k*0.35;d[i+1]+=(255-d[i+1])*k*0.35;d[i+2]+=(255-d[i+2])*k*0.35}}
+ return d};
+OPFN.brows=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L<0.6){d[i]-=d[i]*k*0.35;d[i+1]-=d[i+1]*k*0.35;d[i+2]-=d[i+2]*k*0.35}
+  var avg=(d[i]+d[i+1]+d[i+2])/3;
+  d[i]+=(d[i]-avg)*k*0.3;d[i+1]+=(d[i+1]-avg)*k*0.3;d[i+2]+=(d[i+2]-avg)*k*0.3}
+ return d};
+OPFN.lipsLight=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  var f=k*0.4*(1-L*0.4);
+  d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f*0.9;d[i+2]+=(255-d[i+2])*f*0.9}
+ return d};
+OPFN.neck=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,Math.max(3,Math.round(Math.min(w,h)*0.005))),thr=14+a*0.3,k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var df=(Math.abs(d[i]-bl[i])+Math.abs(d[i+1]-bl[i+1])+Math.abs(d[i+2]-bl[i+2]))/3;
+  if(df<thr){d[i]+=(bl[i]-d[i])*k;d[i+1]+=(bl[i+1]-d[i+1])*k;d[i+2]+=(bl[i+2]-d[i+2])*k}}
+ return d};
+OPFN.clothes=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L<0.65){var f=k*0.45*(1-L);d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f;d[i+2]+=(255-d[i+2])*f}}
+ return d};
+OPFN.shine=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L>0.7){var f=(L-0.7)*k*1.4;d[i]-=d[i]*f;d[i+1]-=d[i+1]*f;d[i+2]-=d[i+2]*f}}
+ return d};
+OPFN.exposure=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  d[i]+=(255-d[i])*k*0.55;d[i+1]+=(255-d[i+1])*k*0.55;d[i+2]+=(255-d[i+2])*k*0.55}
+ return d};
+OPFN.dehaze=function(d,w,h,a,sel){
+ var k=a/100,c=1+k*0.5;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  d[i]=(d[i]-128)*c+128;d[i+1]=(d[i+1]-128)*c+128;d[i+2]=(d[i+2]-128)*c+128;
+  var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+  d[i]=L+(d[i]-L)*(1+k*0.3);d[i+1]=L+(d[i+1]-L)*(1+k*0.3);d[i+2]=L+(d[i+2]-L)*(1+k*0.3)}
+ return d};
+OPFN.faded=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+  d[i]=d[i]*(1-k*0.18)+k*26;d[i+1]=d[i+1]*(1-k*0.18)+k*26;d[i+2]=d[i+2]*(1-k*0.18)+k*26;
+  d[i]=L+(d[i]-L)*(1-k*0.25);d[i+1]=L+(d[i+1]-L)*(1-k*0.25);d[i+2]=L+(d[i+2]-L)*(1-k*0.25)}
+ return d};
+OPFN.border=function(d,w,h,a,sel){
+ var t=Math.max(1,Math.round(Math.min(w,h)*a/100*0.08));
+ var col=[200,145,62];
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+  if(x<t||y<t||x>=w-t||y>=h-t){var i=(y*w+x)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2]}}
+ return d};
 var ROPS=[
  {k:"smooth",n:"تنعيم البشرة",d:"بيمسح التفاصيل الصغيرة (مسام وخشونة) ويسيب الحواف — نفس فكرة فصل الترددات.",ph:"Filter ← Surface Blur: Radius ٦ وThreshold ١٢، أو طبقة منعّمة + ماسك على البشرة بس.",sel:true},
  {k:"pores",n:"تقليل المسام",d:"بينزّل حدة التفاصيل الدقيقة من غير ما يمسح الملامح.",ph:"Filter ← Noise ← Despeckle، وبعده Filter ← Blur ← Gaussian 0.5 على ماسك البشرة.",sel:true},
@@ -1074,6 +1141,16 @@ var ROPS=[
  {k:"define",n:"تحديد ونحت",d:"Clarity: بيقوّي التباين المحلي فالفك والملامح تبان.",ph:"Camera Raw ← Clarity +١٥، وبعده Sharpen.",sel:true},
  {k:"vignette",n:"فينييت",d:"بيغمّق الأطراف عشان العين تروح للنص أو للوش.",ph:"Camera Raw ← Vignette −٢٠، أو طبقة Radial Gradient.",sel:false},
  {k:"bw",n:"أبيض وأسود",d:"بيشيل اللون ويسيب الإضاءة — مع سلايدر للتباين.",ph:"Black & White adjustment layer، وبعده Curves.",sel:false},
+ {k:"sclera",n:"تبييض بياض العين",d:"بيشيل الاصفرار من بياض العين ويفتّحه — حدد العين الأول.",ph:"Quick Selection على البياض ← Hue/Saturation: قلل Saturation ٦٠٪، وبعده Curves.",sel:true,need:true},
+ {k:"brows",n:"تحديد الحواجب",d:"بيغمّق الشعر ويزوّد التباين المحلي جوه التحديد.",ph:"Burn Tool على الحواجب (Exposure ١٠٪) + Curves بماسك.",sel:true,need:true},
+ {k:"lipsLight",n:"تفتيح الشفايف",d:"بيفتّح الشفايف من غير ما يغيّر لونها.",ph:"Curves بماسك على الشفايف، ارفع المنتصف ١٠٪.",sel:true,need:true},
+ {k:"neck",n:"تنعيم الرقبة",d:"تنعيم أقوى من البشرة العادية — للرقبة والتجاعيد.",ph:"Surface Blur Radius ٨ Threshold ١٨ بماسك على الرقبة.",sel:true},
+ {k:"clothes",n:"تفتيح الملابس",d:"بيرفع تفاصيل الهدوم الغامقة جوه التحديد.",ph:"Shadows +٢٠ بماسك على الهدوم.",sel:true},
+ {k:"shine",n:"إزالة لمعان البشرة",d:"بيضغط اللمعة (الهايلايت القوي) على الجبهة والأنف.",ph:"Selective Color ← Whites: قلل Black، أو Curves لتحت بماسك.",sel:true},
+ {k:"exposure",n:"سطوع عام",d:"Exposure للصورة كلها.",ph:"Camera Raw ← Exposure +٠.٣ إلى +٠.٧",sel:false},
+ {k:"dehaze",n:"إزالة ضباب",d:"بيزوّد التباين والتشبع عشان الضباب يروح.",ph:"Camera Raw ← Dehaze +٢٠",sel:false},
+ {k:"faded",n:"لوك فيلم باهت",d:"بيرفع الأسود ويقلل التشبع — لوك أرشيفي.",ph:"Curves: ارفع نقطة الأسود لفوق + Hue/Saturation −٢٠.",sel:false},
+ {k:"border",n:"إطار حدود",d:"بيرسم إطار ذهبي بسماكة بتتحكم فيها.",ph:"Edit ← Stroke (ذهبي، Inside) أو Rectangle Shape.",sel:false},
  {k:"cine",n:"تون سينمائي",d:"ظلال مايلة للأزرق/الأخضر وهايلايت دافئ، مع شوية تباين.",ph:"Color Balance: Shadows +أزرق، Highlights +أصفر/أحمر، وبعدها Curves بسيطة.",sel:false}
 ];
 function rRender(){
