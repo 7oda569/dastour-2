@@ -1188,6 +1188,85 @@ OPFN.warmBW=function(d,w,h,a,sel){
   var nr=L*1.06,ng=L*1.0,nb=L*0.88;
   d[i]=d[i]+(nr-d[i])*k;d[i+1]=d[i+1]+(ng-d[i+1])*k;d[i+2]=d[i+2]+(nb-d[i+2])*k}
  return d};
+
+function median3(d,w,h,blend){
+ var out=new Uint8ClampedArray(d.length),v=[0,0,0,0,0,0,0,0,0];
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+  var i=(y*w+x)*4;
+  for(var ch=0;ch<3;ch++){
+   var n=0;
+   for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+    var xx=Math.min(w-1,Math.max(0,x+dx)),yy=Math.min(h-1,Math.max(0,y+dy));
+    v[n++]=d[(yy*w+xx)*4+ch];
+   }
+   v.sort(function(a,b){return a-b});
+   var m=v[4];
+   out[i+ch]=d[i+ch]+(m-d[i+ch])*blend;
+  }
+  out[i+3]=d[i+3];
+ }
+ return out;
+}
+OPFN.spots=function(d,w,h,a,sel){
+ var out=median3(d,w,h,a/100*0.9);
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  d[i]=out[i];d[i+1]=out[i+1];d[i+2]=out[i+2]}
+ return d};
+OPFN.noise=function(d,w,h,a,sel){
+ var out=median3(d,w,h,a/100*0.75);
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  d[i]=out[i];d[i+1]=out[i+1];d[i+2]=out[i+2]}
+ return d};
+OPFN.evenSkin=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,2),k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+  var Lb=bl[i]*0.299+bl[i+1]*0.587+bl[i+2]*0.114;
+  if(Math.abs(L-Lb)<30){d[i]+=(bl[i]-d[i])*k*0.6;d[i+1]+=(bl[i+1]-d[i+1])*k*0.6;d[i+2]+=(bl[i+2]-d[i+2])*k*0.6}}
+ return d};
+OPFN.structure=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,6),k=a/100*0.9;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  d[i]+=(d[i]-bl[i])*k;d[i+1]+=(d[i+1]-bl[i+1])*k;d[i+2]+=(d[i+2]-bl[i+2])*k}
+ return d};
+OPFN.softFocus=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,Math.max(4,Math.round(Math.min(w,h)*0.01))),k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var sr=255-(255-d[i])*(255-bl[i])/255,sg=255-(255-d[i+1])*(255-bl[i+1])/255,sb=255-(255-d[i+2])*(255-bl[i+2])/255;
+  d[i]+=(sr-d[i])*k*0.45;d[i+1]+=(sg-d[i+1])*k*0.45;d[i+2]+=(sb-d[i+2])*k*0.45}
+ return d};
+OPFN.warmShadows=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L<0.5){var s=(1-L)*k;d[i]+=s*12;d[i+1]+=s*4;d[i+2]-=s*10}}
+ return d};
+OPFN.coolHighlights=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L>0.5){var s=L*k;d[i]-=s*8;d[i+1]+=s*2;d[i+2]+=s*12}}
+ return d};
+OPFN.catchlight=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L>0.6){var f=(L-0.6)*k*2.2;d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f;d[i+2]+=(255-d[i+2])*f}}
+ return d};
+OPFN.killYellow=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var r=d[i],g=d[i+1],b=d[i+2];
+  var yl=(r+g)/2-b;
+  if(yl>0){d[i]-=yl*k*0.25;d[i+1]-=yl*k*0.25;d[i+2]+=yl*k*0.35}}
+ return d};
+OPFN.monoPunch=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+  var n=(L-128)*(1+k*0.5)+128;
+  d[i]=d[i]+(n-d[i])*k;d[i+1]=d[i+1]+(n-d[i+1])*k;d[i+2]=d[i+2]+(n-d[i+2])*k}
+ return d};
 var ROPS=[
  {k:"smooth",n:"تنعيم البشرة",d:"بيمسح التفاصيل الصغيرة (مسام وخشونة) ويسيب الحواف — نفس فكرة فصل الترددات.",ph:"Filter ← Surface Blur: Radius ٦ وThreshold ١٢، أو طبقة منعّمة + ماسك على البشرة بس.",sel:true},
  {k:"pores",n:"تقليل المسام",d:"بينزّل حدة التفاصيل الدقيقة من غير ما يمسح الملامح.",ph:"Filter ← Noise ← Despeckle، وبعده Filter ← Blur ← Gaussian 0.5 على ماسك البشرة.",sel:true},
@@ -1227,6 +1306,16 @@ var ROPS=[
  {k:"darken",n:"تغميق عام",d:"بيغمّق الصورة كلها — عكس السطوع.",ph:"Camera Raw ← Exposure −٠.٣ إلى −٠.٧",sel:false},
  {k:"desat",n:"تقليل التشبع الكلي",d:"بيقلل الألوان لحد ما الصورة تبقى هادية.",ph:"Hue/Saturation ← Saturation −٤٠",sel:false},
  {k:"warmBW",n:"أبيض وأسود دافئ",d:"مونوكروم بلمسة دافئة — لوك كلاسيكي.",ph:"Black & White + Photo Filter Warming ٢٥٪.",sel:false},
+ {k:"spots",n:"إزالة البقع",d:"فيلتر ميديان بيمسح النقط الصغيرة والشوائب من غير ما يمسح الملامح.",ph:"Spot Healing Brush على كل بقعة، أو Filter ← Noise ← Median ١px.",sel:true},
+ {k:"noise",n:"إزالة الضوضاء",d:"بينضّف التحبب في الصور الغامقة.",ph:"Camera Raw ← Noise Reduction (Luminance ٢٥).",sel:true},
+ {k:"evenSkin",n:"توحيد لون البشرة",d:"بيسوّي اختلاف اللون في البشرة ويحافظ على الإضاءة.",ph:"Surface Blur + Hue/Saturation على Reds بماسك.",sel:true},
+ {k:"structure",n:"بنية (Clarity قوي)",d:"كلاريتي على نطاق أوسع — بيطلّع تفاصيل الخامة.",ph:"Camera Raw ← Clarity +٣٠، Texture +١٥.",sel:true},
+ {k:"softFocus",n:"سوفت فوكس",d:"بلور مع Screen: نعومة رومانسية من غير ما تفقد التفاصيل.",ph:"Gaussian Blur ١٥ + Screen ٣٥٪ على طبقة مكررة.",sel:true},
+ {k:"warmShadows",n:"تدفئة الظلال",d:"بيحط دافي في الظلال بس — لوك سينمائي هادي.",ph:"Color Balance ← Shadows: +أحمر/أصفر.",sel:false},
+ {k:"coolHighlights",n:"تبريد الهايلايت",d:"بيحط برودة في الأماكن الفاتحة — تباين لوني.",ph:"Color Balance ← Highlights: +أزرق.",sel:false},
+ {k:"catchlight",n:"لمعة العين",d:"بيزوّد نقطة اللمعان في العين جوه التحديد.",ph:"Dodge ١٠٠٪ على نقطة اللمعة، أو Curves بماسك.",sel:true,need:true},
+ {k:"killYellow",n:"تصفير الأصفر",d:"بيشيل الكاست الأصفر (إضاءة بيت أو فلورسنت).",ph:"Camera Raw ← Temperature ناحية الأزرق + Selective Color ← Yellows.",sel:false},
+ {k:"monoPunch",n:"مونو عالي التباين",d:"أبيض وأسود بتباين قوي.",ph:"Black & White + Curves حادة (S-Curve).",sel:false},
  {k:"cine",n:"تون سينمائي",d:"ظلال مايلة للأزرق/الأخضر وهايلايت دافئ، مع شوية تباين.",ph:"Color Balance: Shadows +أزرق، Highlights +أصفر/أحمر، وبعدها Curves بسيطة.",sel:false}
 ];
 function rRender(){
