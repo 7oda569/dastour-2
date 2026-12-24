@@ -214,6 +214,17 @@ ol.steps li{margin-bottom:6px}
 
 
 
+
+<section id="imgprompt">
+ <h2>صورة ← برومبت<span class="n">ارفع مرجع، وخُد برومبت بنفس اللون والإضاءة</span></h2>
+ <p class="lead">بيقرا الصورة على جهازك: الألوان المسيطرة وأكوادها، الإضاءة، التباين، الدفء، والتكوين — ويطلع برومبت إنجليزي جاهز بنفس الروح.</p>
+ <div class="card">
+  <span class="lbl">الصورة</span>
+  <input id="ipFile" type="file" accept="image/*">
+  <div class="note">القراءة كلها في المتصفح، والصورة مش بتطلع من جهازه.</div>
+ </div>
+ <div id="ipOut"></div>
+</section>
 <section id="thumb">
  <h2>الثمنيل<span class="n">ثمنيل 16:9 بصورتك ونصك العربي — تصدير PNG</span></h2>
  <p class="lead">ارفع صورة، اكتب العنوان، وظبّط المقاس والمكان. القواعد مطبقة: الشخص على الشمال والنص على اليمين، والنص بيتقري في ١٠٠×١٠٠ بكسل.</p>
@@ -347,6 +358,7 @@ ol.steps li{margin-bottom:6px}
  <button data-t="invoice"><b>▧</b>فاتورة</button>
  <button data-t="library"><b>▦</b>مكتبة</button>
  <button data-t="thumb"><b>▭</b>ثمنيل</button>
+ <button data-t="imgprompt"><b>◎</b>صورة←برومبت</button>
 </div></nav>
 <div id="toast">تم النسخ</div>
 <div id="printArea"></div>
@@ -455,7 +467,7 @@ var POPTS={
 };
 
 /* ===== التبويبات ===== */
-var TABS=["home","design","text","prompt","measure","retouch","price","invoice","library","thumb"];
+var TABS=["home","design","text","prompt","measure","retouch","price","invoice","library","thumb","imgprompt"];
 function showTab(t){
  if(TABS.indexOf(t)<0)t="home";
  $$("section").forEach(function(s){s.classList.toggle("on",s.id===t)});
@@ -478,7 +490,8 @@ var HOME=[
  {t:"price",i:"₤",n:"سعّر شغلك",d:"ساعات وبنود وخصم وضريبة + باقات + عرض سعر يتطبع"},
  {t:"invoice",i:"▧",n:"فاتورة عميل",d:"بنود وضريبة ومدفوع مقدمًا + فاتورة تتطبع أو تتحفظ PDF"},
  {t:"library",i:"▦",n:"المكتبة",d:"Overlays و Spaces ومراجع: رفع وتصنيف وتخزين على جهازك"},
- {t:"thumb",i:"▭",n:"الثمنيل",d:"ثمنيل 16:9 بصورتك ونصك العربي + تصدير PNG"}
+ {t:"thumb",i:"▭",n:"الثمنيل",d:"ثمنيل 16:9 بصورتك ونصك العربي + تصدير PNG"},
+ {t:"imgprompt",i:"◎",n:"صورة ← برومبت",d:"ارفع مرجع وخُد برومبت بالألوان والإضاءة والتكوين"}
 ];
 $("#homeCards").innerHTML=HOME.map(function(h){
  return '<div class="card tap" data-go="'+h.t+'"><span class="lbl" style="font-size:14px">'+h.i+' '+esc(h.n)+'</span><div class="note" style="margin:0">'+esc(h.d)+'</div></div>';
@@ -1334,6 +1347,61 @@ $("#thSave").onclick=function(){
 $("#thRules").innerHTML=[ruleChip(68,"الثمنيل: الشخص شمال والنص يمين"),ruleChip(69,"حدود نص الثمنيل ١٨px واستروك غامق"),ruleChip(37,"اختبار ١٠٠×١٠٠"),ruleChip(53,"تباين ٤.٥:١")].join("");
 document.fonts&&document.fonts.ready&&document.fonts.ready.then(function(){thDraw()});
 thDraw();
+
+/* ===== صورة ← برومبت ===== */
+function ipAnalyze(img){
+ var MAX=320,sc=Math.min(1,MAX/Math.max(img.width,img.height));
+ var w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+ var c=document.createElement("canvas");c.width=w;c.height=h;
+ var x=c.getContext("2d",{willReadFrequently:true});
+ x.drawImage(img,0,0,w,h);
+ var d=x.getImageData(0,0,w,h).data;
+ var map={},n=w*h,lum=0,lum2=0,warm=0,sat=0;
+ for(var i=0;i<d.length;i+=4){
+  var r=d[i],g=d[i+1],b=d[i+2];
+  var k=((r>>4)<<8)|((g>>4)<<4)|(b>>4);
+  var o=map[k]||(map[k]={n:0,r:0,g:0,b:0});
+  o.n++;o.r+=r;o.g+=g;o.b+=b;
+  var L=0.299*r+0.587*g+0.114*b;lum+=L;lum2+=L*L;
+  if(r>b+10)warm++;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b);sat+=(mx-mn)/255;
+ }
+ var mean=lum/n,sd=Math.sqrt(Math.max(0,lum2/n-mean*mean));
+ var cols=Object.keys(map).map(function(k){var o=map[k];return {n:o.n,hex:rgb2hex([o.r/o.n,o.g/o.n,o.b/o.n])}}).sort(function(a,b){return b.n-a.n});
+ var top=cols.slice(0,5);
+ var lighting=mean<70?"low-key, deep shadows":(mean>185?"bright, high-key":"balanced soft light");
+ var contrast=sd<38?"low contrast, soft and airy":(sd>72?"high contrast, punchy":"medium contrast");
+ var temp=warm/n>0.55?"warm tones":(warm/n<0.35?"cool tones":"neutral temperature");
+ var satL=sat/n<0.18?"desaturated, muted":(sat/n>0.38?"rich saturated color":"natural saturation");
+ var ratio=(img.width/img.height);
+ var frame=ratio>1.5?"wide landscape framing":(ratio<0.8?"vertical portrait framing":"square-ish framing");
+ return {w:img.width,h:img.height,mean:Math.round(mean),sd:Math.round(sd),cols:top,lighting:lighting,contrast:contrast,temp:temp,sat:satL,frame:frame,warmPct:Math.round(warm/n*100)};
+}
+function ipRender(a){
+ var pal=a.cols.map(function(c){return c.hex}).join(", ");
+ var prompt="A photograph with "+pal+" color palette, "+a.temp+", "+a.sat+", "+a.lighting+", "+a.contrast+", "+a.frame+". "+
+  "Subject and scene: [اكتب هنا إيه اللي في الصورة بالتفصيل]. "+
+  "Photorealistic, natural texture, sharp focus on the subject, professional color grading, 50mm lens, no text or logos in the image.";
+ var html='<div class="card"><span class="lbl">القراءة</span>'+
+  '<div class="spec"><span>المقاس</span><b dir="ltr">'+a.w+'×'+a.h+'</b></div>'+
+  '<div class="spec"><span>متوسط الإضاءة</span><b>'+a.mean+'/255</b></div>'+
+  '<div class="spec"><span>التباين (انحراف الضوء)</span><b>'+a.sd+'</b></div>'+
+  '<div class="spec"><span>الدفء</span><b>'+a.warmPct+'٪ بكسلات دافئة</b></div>'+
+  '<div class="spec"><span>التصنيف</span><b style="direction:rtl;font-weight:400;font-size:11.5px">'+esc(a.lighting)+' · '+esc(a.contrast)+' · '+esc(a.temp)+'</b></div>'+
+  '<div class="chips" style="margin-top:8px">'+a.cols.map(function(c){return '<button class="chip" type="button" data-copyhex="'+c.hex+'"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+c.hex+';margin-inline-end:5px;vertical-align:-2px"></span><span dir="ltr">'+c.hex+'</span></button>'}).join("")+'</div>'+
+  '<div class="note">الخمسة دول الألوان المسيطرة بنسبة ظهورها. دوس على أي كود ينسخه.</div></div>'+
+  '<div class="card"><span class="lbl">البرومبت</span><textarea id="ipPrompt" dir="ltr" style="min-height:150px;text-align:left;font-size:12.5px">'+esc(prompt)+'</textarea>'+
+  '<button class="btn ghost" id="ipCopy" type="button">انسخ البرومبت</button>'+
+  '<div class="note">القوسين المربعين دول مكان وصف المحتوى — البرنامج بيقرا الألوان والإضاءة والتكوين من البكسلات، لكنه مش بيسمّي الأشخاص أو الأشياء، فالوصف بيكتبه هو أو أنا.</div></div>'+
+  '<div class="card"><span class="lbl">إزاي تستخدمه</span><ol class="steps"><li>بدّل [وصف المحتوى] باللي في الصورة: شخص، وضعية، مكان.</li><li>لو عايز التزام أكتر بالهوية، ضيف «burgundy and gold accents» في الآخر.</li><li>شيل أي بند مش عايزه، وسيب الباقي — البنود الزيادة بتلخبط الموديل.</li></ol></div>';
+ $("#ipOut").innerHTML=html;
+ $("#ipCopy").onclick=function(){copyText($("#ipPrompt").value)};
+ $$("#ipOut [data-copyhex]").forEach(function(b){b.onclick=function(){copyText(b.dataset.copyhex)}});
+}
+$("#ipFile").onchange=function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var im=new Image();im.onload=function(){ipRender(ipAnalyze(im));toast("اتقريت")};im.src=URL.createObjectURL(f);
+};
 
 /* ===== التهيئة ===== */
 (function init(){
