@@ -1122,6 +1122,72 @@ OPFN.border=function(d,w,h,a,sel){
  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
   if(x<t||y<t||x>=w-t||y>=h-t){var i=(y*w+x)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2]}}
  return d};
+
+OPFN.wrinkles=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,2),thr=20+a*0.5,k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var df=(Math.abs(d[i]-bl[i])+Math.abs(d[i+1]-bl[i+1])+Math.abs(d[i+2]-bl[i+2]))/3;
+  if(df<thr){d[i]+=(bl[i]-d[i])*k;d[i+1]+=(bl[i+1]-d[i+1])*k;d[i+2]+=(bl[i+2]-d[i+2])*k}}
+ return d};
+OPFN.wb=function(d,w,h,a,sel){
+ var n=w*h,sr=0,sg=0,sb=0,i;
+ for(i=0;i<d.length;i+=4){sr+=d[i];sg+=d[i+1];sb+=d[i+2]}
+ var ar=sr/n,ag=sg/n,ab=sb/n,am=(ar+ag+ab)/3;
+ var fr=am/(ar||1),fg=am/(ag||1),fb=am/(ab||1);
+ var k=a/100;
+ fr=1+(fr-1)*k;fg=1+(fg-1)*k;fb=1+(fb-1)*k;
+ for(i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  d[i]*=fr;d[i+1]*=fg;d[i+2]*=fb}
+ return d};
+OPFN.eyeSharp=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,1),k=a/100*2.2;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  d[i]+=(d[i]-bl[i])*k;d[i+1]+=(d[i+1]-bl[i+1])*k;d[i+2]+=(d[i+2]-bl[i+2])*k}
+ return d};
+OPFN.hair=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,Math.max(3,Math.round(Math.min(w,h)*0.006))),thr=26+a*0.4,k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var df=(Math.abs(d[i]-bl[i])+Math.abs(d[i+1]-bl[i+1])+Math.abs(d[i+2]-bl[i+2]))/3;
+  if(df<thr){d[i]+=(bl[i]-d[i])*k;d[i+1]+=(bl[i+1]-d[i+1])*k;d[i+2]+=(bl[i+2]-d[i+2])*k}}
+ return d};
+OPFN.glow=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,Math.max(4,Math.round(Math.min(w,h)*0.012))),k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var sr=255-(255-d[i])*(255-bl[i])/255,sg=255-(255-d[i+1])*(255-bl[i+1])/255,sb=255-(255-d[i+2])*(255-bl[i+2])/255;
+  d[i]+=(sr-d[i])*k*0.6;d[i+1]+=(sg-d[i+1])*k*0.6;d[i+2]+=(sb-d[i+2])*k*0.6}
+ return d};
+OPFN.sepia=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var r=d[i],g=d[i+1],b=d[i+2];
+  var nr=r*0.393+g*0.769+b*0.189,ng=r*0.349+g*0.686+b*0.168,nb=r*0.272+g*0.534+b*0.131;
+  d[i]=r+(nr-r)*k;d[i+1]=g+(ng-g)*k;d[i+2]=b+(nb-b)*k}
+ return d};
+OPFN.chin=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  var f=k*0.4*(1-L*0.6);
+  d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f;d[i+2]+=(255-d[i+2])*f}
+ return d};
+OPFN.darken=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  d[i]-=d[i]*k*0.5;d[i+1]-=d[i+1]*k*0.5;d[i+2]-=d[i+2]*k*0.5}
+ return d};
+OPFN.desat=function(d,w,h,a,sel){
+ var k=1-a/100*0.9;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+  d[i]=L+(d[i]-L)*k;d[i+1]=L+(d[i+1]-L)*k;d[i+2]=L+(d[i+2]-L)*k}
+ return d};
+OPFN.warmBW=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+  var nr=L*1.06,ng=L*1.0,nb=L*0.88;
+  d[i]=d[i]+(nr-d[i])*k;d[i+1]=d[i+1]+(ng-d[i+1])*k;d[i+2]=d[i+2]+(nb-d[i+2])*k}
+ return d};
 var ROPS=[
  {k:"smooth",n:"تنعيم البشرة",d:"بيمسح التفاصيل الصغيرة (مسام وخشونة) ويسيب الحواف — نفس فكرة فصل الترددات.",ph:"Filter ← Surface Blur: Radius ٦ وThreshold ١٢، أو طبقة منعّمة + ماسك على البشرة بس.",sel:true},
  {k:"pores",n:"تقليل المسام",d:"بينزّل حدة التفاصيل الدقيقة من غير ما يمسح الملامح.",ph:"Filter ← Noise ← Despeckle، وبعده Filter ← Blur ← Gaussian 0.5 على ماسك البشرة.",sel:true},
@@ -1151,6 +1217,16 @@ var ROPS=[
  {k:"dehaze",n:"إزالة ضباب",d:"بيزوّد التباين والتشبع عشان الضباب يروح.",ph:"Camera Raw ← Dehaze +٢٠",sel:false},
  {k:"faded",n:"لوك فيلم باهت",d:"بيرفع الأسود ويقلل التشبع — لوك أرشيفي.",ph:"Curves: ارفع نقطة الأسود لفوق + Hue/Saturation −٢٠.",sel:false},
  {k:"border",n:"إطار حدود",d:"بيرسم إطار ذهبي بسماكة بتتحكم فيها.",ph:"Edit ← Stroke (ذهبي، Inside) أو Rectangle Shape.",sel:false},
+ {k:"wrinkles",n:"تنعيم التجاعيد",d:"بينعّم الخطوط الرفيعة (الجبهة وحول العين) من غير ما يمسح الملامح.",ph:"Spot Healing على الخطوط، أو Surface Blur بماسك ضيق.",sel:true},
+ {k:"wb",n:"معادلة اللون الأبيض",d:"بيشيل كاست اللون العام ويرجّع التوازن للأبيض.",ph:"Camera Raw ← White Balance (Auto)، أو Curves لكل قناة.",sel:false},
+ {k:"eyeSharp",n:"حدة العينين",d:"حدة قوية على العين جوه التحديد عشان تلمع.",ph:"Unsharp Mask Amount ١٢٠٪ Radius 0.8 بماسك على العين.",sel:true,need:true},
+ {k:"hair",n:"تنعيم الشعر",d:"بينعّم الشعر ويسيب الخصلات الكبيرة.",ph:"Surface Blur Radius ١٠ Threshold ٢٥ بماسك على الشعر.",sel:true},
+ {k:"glow",n:"جلو ناعم",d:"Bloom: توهج ناعم في الأماكن الفاتحة — لوك بشرة مصقولة.",ph:"طبقة مكررة + Gaussian Blur ٢٠ + Screen بـ ٣٠٪.",sel:true},
+ {k:"sepia",n:"سيبيا",d:"لوك قديم دافئ (بني).",ph:"Black & White + Photo Filter Sepia ٥٠٪.",sel:false},
+ {k:"chin",n:"تفتيح الذقن والرقبة",d:"بيفتّح الذقن والرقبة جوه التحديد عشان يبانوا أنضف.",ph:"Curves بماسك على الذقن والرقبة +١٠٪.",sel:true},
+ {k:"darken",n:"تغميق عام",d:"بيغمّق الصورة كلها — عكس السطوع.",ph:"Camera Raw ← Exposure −٠.٣ إلى −٠.٧",sel:false},
+ {k:"desat",n:"تقليل التشبع الكلي",d:"بيقلل الألوان لحد ما الصورة تبقى هادية.",ph:"Hue/Saturation ← Saturation −٤٠",sel:false},
+ {k:"warmBW",n:"أبيض وأسود دافئ",d:"مونوكروم بلمسة دافئة — لوك كلاسيكي.",ph:"Black & White + Photo Filter Warming ٢٥٪.",sel:false},
  {k:"cine",n:"تون سينمائي",d:"ظلال مايلة للأزرق/الأخضر وهايلايت دافئ، مع شوية تباين.",ph:"Color Balance: Shadows +أزرق، Highlights +أصفر/أحمر، وبعدها Curves بسيطة.",sel:false}
 ];
 function rRender(){
