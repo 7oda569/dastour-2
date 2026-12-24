@@ -213,6 +213,36 @@ ol.steps li{margin-bottom:6px}
 </section>
 
 
+
+<section id="thumb">
+ <h2>الثمنيل<span class="n">ثمنيل 16:9 بصورتك ونصك العربي — تصدير PNG</span></h2>
+ <p class="lead">ارفع صورة، اكتب العنوان، وظبّط المقاس والمكان. القواعد مطبقة: الشخص على الشمال والنص على اليمين، والنص بيتقري في ١٠٠×١٠٠ بكسل.</p>
+ <div class="card">
+  <span class="lbl">الخلفية</span>
+  <input id="thFile" type="file" accept="image/*">
+  <div class="chips" style="margin-top:8px"><input id="thBg" type="color" value="#2A000C" style="width:52px;height:34px;padding:0;border:1px solid var(--line);background:none;margin:0"><span class="note" style="margin:0">لون خلفية لو مفيش صورة</span></div>
+  <span class="lbl">العنوان</span>
+  <input id="thTitle" value="ازاي تصمم بوستر في ٥ دقايق">
+  <span class="lbl">السطر الصغير</span>
+  <input id="thSub" value="خطوة بخطوة على الموبايل">
+  <span class="lbl">المقاس</span>
+  <div class="chips" id="thSize"><button class="chip on" data-ts="1280" type="button">1280×720</button><button class="chip" data-ts="1920" type="button">1920×1080</button></div>
+  <span class="lbl">مكان النص</span>
+  <div class="chips" id="thSide"><button class="chip on" data-td="right" type="button">يمين (والشخص شمال)</button><button class="chip" data-td="left" type="button">شمال</button></div>
+  <span class="lbl">لون النص</span>
+  <div class="chips" id="thColor"><button class="chip on" data-tc="#E3B978" type="button">ذهبي</button><button class="chip" data-tc="#FFFFFF" type="button">أبيض</button><button class="chip" data-tc="#3B0111" type="button">نبيتي</button></div>
+  <span class="lbl">تغميق خلف النص</span>
+  <input id="thScrim" type="range" min="0" max="80" value="35">
+  <div class="chips" style="margin-top:10px"><button class="btn mini" id="thSave" type="button">نزّل PNG</button><button class="btn mini ghost" id="thFit" type="button">رجّع المقاس التلقائي</button></div>
+  <div class="note" id="thInfo"></div>
+ </div>
+ <div class="card"><span class="lbl">المعاينة</span><canvas id="thCanvas" style="width:100%;height:auto;border-radius:10px;display:block;background:#2A000C"></canvas>
+  <div class="note">المعاينة بنفس المقاس اللي هيتصدّر. لو النص طويل، البرنامج بيصغّر الخط لوحده لحد ٣ سطور.</div>
+ </div>
+ <div class="card"><span class="lbl">قواعد مربوطة</span>
+  <div id="thRules"></div>
+ </div>
+</section>
 <section id="library">
  <h2>المكتبة<span class="n">Overlays و Spaces ومراجع — مرفوعة ومصنّفة على جهازك</span></h2>
  <p class="lead">ارفع صورك مرة واحدة، صنّفها (Overlay / Space / مرجع)، ولاقيها بعدين بالتصنيف أو بالوسم. التخزين على جهازك (IndexedDB)، مفيش رفع لأي سيرفر.</p>
@@ -316,6 +346,7 @@ ol.steps li{margin-bottom:6px}
  <button data-t="retouch"><b>◐</b>ريتاتش</button><button data-t="price"><b>₤</b>سعر</button>
  <button data-t="invoice"><b>▧</b>فاتورة</button>
  <button data-t="library"><b>▦</b>مكتبة</button>
+ <button data-t="thumb"><b>▭</b>ثمنيل</button>
 </div></nav>
 <div id="toast">تم النسخ</div>
 <div id="printArea"></div>
@@ -424,7 +455,7 @@ var POPTS={
 };
 
 /* ===== التبويبات ===== */
-var TABS=["home","design","text","prompt","measure","retouch","price","invoice","library"];
+var TABS=["home","design","text","prompt","measure","retouch","price","invoice","library","thumb"];
 function showTab(t){
  if(TABS.indexOf(t)<0)t="home";
  $$("section").forEach(function(s){s.classList.toggle("on",s.id===t)});
@@ -446,7 +477,8 @@ var HOME=[
  {t:"retouch",i:"◐",n:"الريتاتش",d:"١٠ عمليات على الصورة في المتصفح + تصدير PNG"},
  {t:"price",i:"₤",n:"سعّر شغلك",d:"ساعات وبنود وخصم وضريبة + باقات + عرض سعر يتطبع"},
  {t:"invoice",i:"▧",n:"فاتورة عميل",d:"بنود وضريبة ومدفوع مقدمًا + فاتورة تتطبع أو تتحفظ PDF"},
- {t:"library",i:"▦",n:"المكتبة",d:"Overlays و Spaces ومراجع: رفع وتصنيف وتخزين على جهازك"}
+ {t:"library",i:"▦",n:"المكتبة",d:"Overlays و Spaces ومراجع: رفع وتصنيف وتخزين على جهازك"},
+ {t:"thumb",i:"▭",n:"الثمنيل",d:"ثمنيل 16:9 بصورتك ونصك العربي + تصدير PNG"}
 ];
 $("#homeCards").innerHTML=HOME.map(function(h){
  return '<div class="card tap" data-go="'+h.t+'"><span class="lbl" style="font-size:14px">'+h.i+' '+esc(h.n)+'</span><div class="note" style="margin:0">'+esc(h.d)+'</div></div>';
@@ -1227,6 +1259,81 @@ $$("#lTypes [data-lt]").forEach(function(b){b.onclick=function(){LB.type=b.datas
 $$("#lFilter [data-lf]").forEach(function(b){b.onclick=function(){LB.filter=b.dataset.lf;$$("#lFilter [data-lf]").forEach(function(x){x.classList.toggle("on",x===b)});lbRender()}});
 $("#lSearch").oninput=function(){LB.q=this.value;lbRender()};
 lbOpen().then(function(){lbRender()}).catch(function(){ $("#lInfo").textContent="المتصفح مش مسموح له بالتخزين المحلي — جرّب من غير وضع خاص." });
+
+/* ===== الثمنيل ===== */
+var TH={img:null,W:1280,H:720,side:"right",color:"#E3B978",size:1280};
+function thDraw(){
+ var c=$("#thCanvas");c.width=TH.W;c.height=TH.H;
+ var x=c.getContext("2d");
+ x.fillStyle=$("#thBg").value||"#2A000C";x.fillRect(0,0,TH.W,TH.H);
+ if(TH.img){
+  var ir=TH.img.width/TH.img.height,cr=TH.W/TH.H,sx,sy,sw,sh;
+  if(ir>cr){sh=TH.img.height;sw=sh*cr;sx=(TH.img.width-sw)/2;sy=0}
+  else{sw=TH.img.width;sh=sw/cr;sx=0;sy=(TH.img.height-sh)/2}
+  x.drawImage(TH.img,sx,sy,sw,sh,0,0,TH.W,TH.H);
+ }
+ var sc=+$("#thScrim").value/100;
+ if(sc>0){
+  var g=x.createLinearGradient(TH.side==="right"?TH.W:0,0,TH.side==="right"?TH.W*0.25:TH.W*0.75,0);
+  g.addColorStop(0,"rgba(20,0,8,"+sc+")");g.addColorStop(1,"rgba(20,0,8,0)");
+  x.fillStyle=g;x.fillRect(0,0,TH.W,TH.H);
+ }
+ var title=($("#thTitle").value||"").trim(),sub=($("#thSub").value||"").trim();
+ var pad=Math.round(TH.W*0.055),maxW=TH.W*0.52;
+ var size=Math.round(TH.W*0.075),lines=[];
+ function wrap(t,fs){
+  var words=t.split(/\s+/),out=[],cur="";
+  x.font="900 "+fs+"px Cairo, sans-serif";
+  words.forEach(function(w){
+   var test=cur?cur+" "+w:w;
+   if(x.measureText(test).width>maxW&&cur){out.push(cur);cur=w}else cur=test;
+  });
+  if(cur)out.push(cur);return out;
+ }
+ var guard=0;
+ do{lines=wrap(title,size);if(lines.length<=3)break;size=Math.round(size*0.92);guard++}while(size>Math.round(TH.W*0.03)&&guard<25);
+ x.textAlign=TH.side==="right"?"right":"left";
+ var tx=TH.side==="right"?TH.W-pad:pad;
+ var subSize=Math.round(size*0.46),lh=size*1.18;
+ var totalH=lines.length*lh+(sub?subSize*1.6:0);
+ var ty=TH.H*0.5-totalH/2+size*0.8;
+ x.fillStyle=TH.color;
+ x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=Math.round(size*0.12);
+ x.font="900 "+size+"px Cairo, sans-serif";
+ lines.forEach(function(ln){x.fillText(ln,tx,ty);ty+=lh});
+ if(sub){
+  x.font="700 "+subSize+"px Cairo, sans-serif";
+  x.globalAlpha=0.92;x.fillText(sub,tx,ty+subSize*0.5);x.globalAlpha=1;
+ }
+ x.shadowBlur=0;
+ // سكة أمان: نص خارج الحدود
+ var over=lines.some(function(ln){return x.measureText(ln).width>maxW+2});
+ $("#thInfo").textContent="المقاس "+TH.W+"×"+TH.H+" · العنوان "+lines.length+" سطر · حجم الخط "+size+"px"+(over?" · في سطر أطول من المساحة":"")+" · لو صغّرته لـ ١٠٠×١٠٠ لازم العنوان يتقري (قاعدة ٣٧)";
+ S.set("thumb",{side:TH.side,color:TH.color,size:TH.size,title:title,sub:sub});
+}
+$("#thFile").onchange=function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var im=new Image();im.onload=function(){TH.img=im;thDraw();toast("الصورة اتحمّلت")};im.src=URL.createObjectURL(f);
+};
+["thTitle","thSub","thScrim","thBg"].forEach(function(id){var el=$("#"+id);if(el)el.oninput=thDraw});
+$$("#thSize [data-ts]").forEach(function(b){b.onclick=function(){
+ TH.size=+b.dataset.ts;TH.W=TH.size;TH.H=Math.round(TH.size*9/16);
+ $$("#thSize [data-ts]").forEach(function(x){x.classList.toggle("on",x===b)});thDraw()}});
+$$("#thSide [data-td]").forEach(function(b){b.onclick=function(){
+ TH.side=b.dataset.td;$$("#thSide [data-td]").forEach(function(x){x.classList.toggle("on",x===b)});thDraw()}});
+$$("#thColor [data-tc]").forEach(function(b){b.onclick=function(){
+ TH.color=b.dataset.tc;$$("#thColor [data-tc]").forEach(function(x){x.classList.toggle("on",x===b)});thDraw()}});
+$("#thFit").onclick=function(){$("#thTitle").value="ازاي تصمم بوستر في ٥ دقايق";$("#thSub").value="خطوة بخطوة على الموبايل";$("#thScrim").value=35;thDraw();toast("رجعت القيم الافتراضية")};
+$("#thSave").onclick=function(){
+ $("#thCanvas").toBlob(function(b){
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="dastour2-thumb.png";
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+  toast("نزل الثمنيل PNG");
+ },"image/png");
+};
+$("#thRules").innerHTML=[ruleChip(68,"الثمنيل: الشخص شمال والنص يمين"),ruleChip(69,"حدود نص الثمنيل ١٨px واستروك غامق"),ruleChip(37,"اختبار ١٠٠×١٠٠"),ruleChip(53,"تباين ٤.٥:١")].join("");
+document.fonts&&document.fonts.ready&&document.fonts.ready.then(function(){thDraw()});
+thDraw();
 
 /* ===== التهيئة ===== */
 (function init(){
