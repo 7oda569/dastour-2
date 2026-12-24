@@ -86,7 +86,7 @@ ol.steps li{margin-bottom:6px}
  <div id="homeCards"></div>
  <div class="card">
   <span class="lbl">المرحلة ٢ — لسه مش موجودة</span>
-  <div class="note">محرر ريتاتش في المتصفح (٧٢ عملية في ١٠ تصنيفات على الصورة نفسها + تصدير PNG)، مكتبة Overlays و Spaces، ترندات وإلهام، صورة ← برومبت، صور الأوائل، فاتورة عميل، الثمنيل. كلها في الطريق، ومش هتظهر هنا كأداة شغالة غير لما تكون بتنفّذ فعلًا.</div>
+  <div class="note">باقي عمليات الريتاتش (٧٢ عملية في ١٠ تصنيفات، أول ١٠ شغالة في تبويب الريتاتش)، مكتبة Overlays و Spaces، ترندات وإلهام، صورة ← برومبت، صور الأوائل، فاتورة عميل، الثمنيل. كلها في الطريق، ومش هتظهر هنا كأداة شغالة غير لما تكون بتنفّذ فعلًا.</div>
  </div>
 </section>
 
@@ -181,6 +181,36 @@ ol.steps li{margin-bottom:6px}
  </div>
 </section>
 
+
+<section id="retouch">
+ <h2>الريتاتش<span class="n">١٠ عمليات على الصورة نفسها في المتصفح — بلا رفع ولا سيرفر</span></h2>
+ <p class="lead">ارفع صورة، اختار عملية، حرّك السلايدر وشوف النتيجة، وبعدين «طبّق». كل عملية معاها سطر «إزاي تعملها في فوتوبيا».</p>
+ <div class="card">
+  <span class="lbl">الصورة</span>
+  <input id="rFile" type="file" accept="image/*">
+  <div class="note">الصورة بتفضل على جهازك — مفيش رفع لأي سيرفر. أقصى دقة شغل ١٤٠٠ بكسل على الضلع الأطول.</div>
+ </div>
+ <div class="card" id="rStage" style="display:none">
+  <div style="position:relative"><canvas id="rCanvas" style="width:100%;height:auto;border-radius:10px;display:block;touch-action:none"></canvas></div>
+  <div class="note" id="rInfo"></div>
+  <div class="chips">
+   <button class="btn mini ghost" id="rUndo" type="button">تراجع</button>
+   <button class="btn mini ghost" id="rReset" type="button">من الأول</button>
+   <button class="btn mini" id="rSave" type="button">نزّل PNG</button>
+  </div>
+  <span class="lbl">الأداة</span>
+  <div class="chips" id="rTools">
+   <button class="chip on" data-tool="sel" type="button">تحديد مستطيل</button>
+   <button class="chip" data-tool="dodge" type="button">دودج — تفتيح بالفرشاة</button>
+   <button class="chip" data-tool="burn" type="button">بيرن — تغميق بالفرشاة</button>
+  </div>
+  <span class="lbl">حجم الفرشاة</span>
+  <input id="rBrush" type="range" min="8" max="160" value="48">
+ </div>
+ <div id="rOps"></div>
+ <div class="card"><span class="lbl">اللي مش هيتعمل في المتصفح بجودة كافية</span>
+  <div class="note">هيلينج وكلون كونتنت أوير، ماسك بشرة بالـ AI، وتصحيح عدسة: محتاجة أدوبي. الأرقام والخطوات في دستور ١ (قواعد الريتاتش).</div></div>
+</section>
 <section id="price">
  <h2>سعّر شغلك<span class="n">حاسبة تكلفة وباقات + عرض سعر يتطبع</span></h2>
  <p class="lead">احسب بالساعات والبنود، وبعدين اطلع عرض سعر جاهز للطبع أو الحفظ PDF من المتصفح.</p>
@@ -222,7 +252,7 @@ ol.steps li{margin-bottom:6px}
  <button data-t="text"><b>✎</b>كتابة</button>
  <button data-t="prompt"><b>✦</b>بروبت</button>
  <button data-t="measure"><b>⌗</b>قياس</button>
- <button data-t="price"><b>₤</b>سعر</button>
+ <button data-t="retouch"><b>◐</b>ريتاتش</button><button data-t="price"><b>₤</b>سعر</button>
 </div></nav>
 <div id="toast">تم النسخ</div>
 <div id="printArea"></div>
@@ -331,7 +361,7 @@ var POPTS={
 };
 
 /* ===== التبويبات ===== */
-var TABS=["home","design","text","prompt","measure","price"];
+var TABS=["home","design","text","prompt","measure","retouch","price"];
 function showTab(t){
  if(TABS.indexOf(t)<0)t="home";
  $$("section").forEach(function(s){s.classList.toggle("on",s.id===t)});
@@ -350,6 +380,7 @@ var HOME=[
  {t:"text",i:"✎",n:"إضافة كتابة",d:"قوالب نص عربي بمقاسها وتباعدها حسب الخط + نسخ"},
  {t:"prompt",i:"✦",n:"بروبتاتي",d:"بنّاء برومبت بسبعة بنود، وحفظ وتصدير واستيراد"},
  {t:"measure",i:"⌗",n:"القياس",d:"حاسبة تباين WCAG + شبكة ١٢ عمود وهوامش ومركز رؤية"},
+ {t:"retouch",i:"◐",n:"الريتاتش",d:"١٠ عمليات على الصورة في المتصفح + تصدير PNG"},
  {t:"price",i:"₤",n:"سعّر شغلك",d:"ساعات وبنود وخصم وضريبة + باقات + عرض سعر يتطبع"}
 ];
 $("#homeCards").innerHTML=HOME.map(function(h){
@@ -715,6 +746,254 @@ $("#qCopy").onclick=function(){
  if(($("#qNotes").value||"").trim())lines.push("",$("#qNotes").value);
  copyText(lines.join("\n"));
 };
+
+/* ===== الريتاتش ===== */
+var R={img:null,W:0,H:0,ctx:null,snap:null,hist:[],sel:null,tool:"sel",brush:48,op:null,small:null,sctx:null,sw:0,sh:0,busy:false};
+function rCtx(){return R.ctx}
+function cpy(d){return new Uint8ClampedArray(d)}
+function boxBlur(d,w,h,r){
+ var tmp=new Uint8ClampedArray(d.length),out=new Uint8ClampedArray(d.length),x,y,k,i,o,sr,sg,sb,n;
+ for(y=0;y<h;y++){var row=y*w*4;
+  for(x=0;x<w;x++){sr=sg=sb=0;n=0;
+   for(k=-r;k<=r;k++){var xx=x+k;if(xx<0)xx=0;if(xx>=w)xx=w-1;var ii=row+xx*4;sr+=d[ii];sg+=d[ii+1];sb+=d[ii+2];n++}
+   o=row+x*4;tmp[o]=sr/n;tmp[o+1]=sg/n;tmp[o+2]=sb/n;tmp[o+3]=d[o+3];
+  }}
+ for(x=0;x<w;x++){for(y=0;y<h;y++){sr=sg=sb=0;n=0;
+   for(k=-r;k<=r;k++){var yy=y+k;if(yy<0)yy=0;if(yy>=h)yy=h-1;var i2=(yy*w+x)*4;sr+=tmp[i2];sg+=tmp[i2+1];sb+=tmp[i2+2];n++}
+   var o2=(y*w+x)*4;out[o2]=sr/n;out[o2+1]=sg/n;out[o2+2]=sb/n;out[o2+3]=tmp[o2+3];
+  }}
+ return out;
+}
+function inSel(x,y,sel){if(!sel)return true;return x>=sel.x&&x<sel.x+sel.w&&y>=sel.y&&y<sel.y+sel.h}
+var OPFN={
+ smooth:function(d,w,h,a,sel){
+  var r=Math.max(2,Math.round(Math.min(w,h)*0.004)+1),bl=boxBlur(d,w,h,r),thr=10+a*0.35,k=a/100;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+   var df=(Math.abs(d[i]-bl[i])+Math.abs(d[i+1]-bl[i+1])+Math.abs(d[i+2]-bl[i+2]))/3;
+   if(df<thr){d[i]+= (bl[i]-d[i])*k;d[i+1]+=(bl[i+1]-d[i+1])*k;d[i+2]+=(bl[i+2]-d[i+2])*k}}
+  return d},
+ pores:function(d,w,h,a,sel){
+  var bl=boxBlur(d,w,h,2),k=a/100*1.4;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+   d[i]-=(d[i]-bl[i])*k;d[i+1]-=(d[i+1]-bl[i+1])*k;d[i+2]-=(d[i+2]-bl[i+2])*k}
+  return d},
+ sharpen:function(d,w,h,a,sel){
+  var bl=boxBlur(d,w,h,1),k=a/100*1.8;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+   d[i]+=(d[i]-bl[i])*k;d[i+1]+=(d[i+1]-bl[i+1])*k;d[i+2]+=(d[i+2]-bl[i+2])*k}
+  return d},
+ teeth:function(d,w,h,a,sel){
+  var k=a/100;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+   var r=d[i],g=d[i+1],b=d[i+2];
+   if(r>b&&g>b){var avg=(r+g+b)/3;
+    d[i]=r+(avg-r)*k*0.75;d[i+1]=g+(avg-g)*k*0.75;d[i+2]=b+(avg-b)*k*0.75;
+    d[i]+=(255-d[i])*k*0.22;d[i+1]+=(255-d[i+1])*k*0.22;d[i+2]+=(255-d[i+2])*k*0.22}}
+  return d},
+ eye:function(d,w,h,a,sel){
+  var k=a/100;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+   var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+   var lift=(1-L)*k*0.55;
+   d[i]+=(255-d[i])*lift;d[i+1]+=(255-d[i+1])*lift;d[i+2]+=(255-d[i+2])*lift;
+   d[i]+=(d[i]-(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114))*k*0.25}
+  return d},
+ lips:function(d,w,h,a,sel){
+  var k=a/100;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+   var r=d[i],g=d[i+1],b=d[i+2];
+   if(r>g*0.85){d[i]=r+(255-r)*k*0.30;d[i+1]=g-g*k*0.30;d[i+2]=b-b*k*0.18}
+  }
+  return d},
+ skinTone:function(d,w,h,a,sel){
+  var k=a/100;
+  for(var i=0;i<d.length;i+=4){var y=((i/4)/w)|0,x=(i/4)%w;if(!inSel(x,y,sel))continue;
+   var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+   d[i]+= k*10 + (L-d[i])*k*0.10;
+   d[i+1]+= (L-d[i+1])*k*0.10;
+   d[i+2]-= k*10 + (d[i+2]-L)*k*0.05}
+  return d},
+ faceLight:function(d,w,h,a,sel){
+  var k=a/100;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+   var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+   var mw=1-Math.abs(L-0.5)*2;
+   var lift=k*0.5*mw;
+   d[i]+=(255-d[i])*lift;d[i+1]+=(255-d[i+1])*lift;d[i+2]+=(255-d[i+2])*lift}
+  return d},
+ cine:function(d,w,h,a,sel){
+  var k=a/100;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+   var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+   if(L<0.5){var s=(1-L)*k;d[i]-=s*12;d[i+1]+=s*6;d[i+2]+=s*20}
+   else{var h2=L*k;d[i]+=h2*16;d[i+1]+=h2*7;d[i+2]-=h2*12}
+   var c=1+k*0.18;
+   d[i]=(d[i]-128)*c+128;d[i+1]=(d[i+1]-128)*c+128;d[i+2]=(d[i+2]-128)*c+128}
+  return d}
+};
+var ROPS=[
+ {k:"smooth",n:"تنعيم البشرة",d:"بيمسح التفاصيل الصغيرة (مسام وخشونة) ويسيب الحواف — نفس فكرة فصل الترددات.",ph:"Filter ← Surface Blur: Radius ٦ وThreshold ١٢، أو طبقة منعّمة + ماسك على البشرة بس.",sel:true},
+ {k:"pores",n:"تقليل المسام",d:"بينزّل حدة التفاصيل الدقيقة من غير ما يمسح الملامح.",ph:"Filter ← Noise ← Despeckle، وبعده Filter ← Blur ← Gaussian 0.5 على ماسك البشرة.",sel:true},
+ {k:"sharpen",n:"حدة",d:"Unsharp mask: بيزوّد التباين على الحواف.",ph:"Filter ← Sharpen ← Unsharp Mask: Amount ٨٠٪، Radius 1.0، Threshold 2.",sel:true},
+ {k:"teeth",n:"تبييض الأسنان",d:"بيقلل الاصفرار ويفتّح في المنطقة المحددة (حدد سنانك الأول).",ph:"Quick Selection على السنان ← Hue/Saturation: قلل Saturation ٣٠٪ وارفع Lightness ٨٪.",sel:true,need:true},
+ {k:"eye",n:"تفتيح العين",d:"بيفتّح بياض العين ويزوّد لمعتها جوه التحديد.",ph:"Dodge Tool على بياض العين (Exposure ١٥٪)، وبعدها Curves لرفع اللمعة.",sel:true,need:true},
+ {k:"lips",n:"لون الشفايف",d:"بيدفّي اللون ويزوّد التشبع في التحديد من غير ما يغيّر الشكل.",ph:"Quick Selection على الشفايف ← Hue/Saturation: Hue +٤، Saturation +٢٠، وبعدها Curves.",sel:true,need:true},
+ {k:"skinTone",n:"تون البشرة",d:"بيوحّد اللون ويدفّيه شوية ويهدّي الاحمرار.",ph:"Selective Color ← Reds: قلل Magenta وارفع Yellow بسيط، وبعدها Color Balance نحو الدافئ.",sel:true},
+ {k:"faceLight",n:"تفتيح الوجه",d:"بيفتّح الدرجات المتوسطة ويحافظ على التفاصيل الغامقة والفاتحة.",ph:"Curves: ارفع النقطة الوسطى ١٠–١٥٪، وبعدها ماسك على الوش.",sel:true},
+ {k:"cine",n:"تون سينمائي",d:"ظلال مايلة للأزرق/الأخضر وهايلايت دافئ، مع شوية تباين.",ph:"Color Balance: Shadows +أزرق، Highlights +أصفر/أحمر، وبعدها Curves بسيطة.",sel:false}
+];
+function rRender(){
+ var html="";
+ html+='<div class="card"><span class="lbl">دودج وبيرن بالفرشاة</span>'+
+  '<div class="note" style="margin-top:0">اختار «دودج» أو «بيرن» من فوق وارسم بإيدك على الصورة. كل شفطة بتتسجل خطوة لوحدها، والتراجع بيرجّعها.</div>'+
+  '<div class="spec"><span>إزاي في فوتوبيا</span><b style="direction:rtl;font-weight:400;font-size:11.5px">Dodge/Burn Tool، Range: Midtones، Exposure ١٠–١٥٪</b></div></div>';
+ ROPS.forEach(function(o,i){
+  html+='<div class="card"><span class="lbl">'+esc(o.n)+(o.need?' <span class="tag">محتاج تحديد</span>':'')+'</span>'+
+   '<div class="note" style="margin-top:0">'+esc(o.d)+'</div>'+
+   '<input type="range" min="0" max="100" value="0" data-op="'+o.k+'" id="s_'+o.k+'">'+
+   '<div class="spec"><span>القوة</span><b id="v_'+o.k+'">0٪</b></div>'+
+   '<div class="chips" style="margin-top:6px"><button class="btn mini" type="button" data-apply="'+o.k+'">طبّق</button><button class="btn mini ghost" type="button" data-cancel="'+o.k+'">إلغاء المعاينة</button></div>'+
+   '<div class="note"><b style="color:var(--gold2)">فوتوبيا:</b> '+esc(o.ph)+'</div></div>';
+ });
+ $("#rOps").innerHTML=html;
+ $$("#rOps [data-op]").forEach(function(sl){
+  sl.oninput=function(){var v=+sl.value;$("#v_"+sl.dataset.op).textContent=v+"٪";rPreview(sl.dataset.op,v)};
+ });
+ $$("#rOps [data-apply]").forEach(function(b){b.onclick=function(){
+  var k=b.dataset.apply,v=+($("#s_"+k).value||0);
+  if(!R.snap){toast("ارفع صورة الأول");return}
+  if(v<=0){toast("حرّك السلايدر الأول");return}
+  rCommit(k,v);$("#s_"+k).value=0;$("#v_"+k).textContent="0٪";
+ }});
+ $$("#rOps [data-cancel]").forEach(function(b){b.onclick=function(){rDraw(R.snap);$("#s_"+b.dataset.cancel).value=0;$("#v_"+b.dataset.cancel).textContent="0٪"}});
+}
+function rSmallData(){
+ var c=document.createElement("canvas");c.width=R.sw;c.height=R.sh;
+ var x=c.getContext("2d",{willReadFrequently:true});
+ x.drawImage(R.ctx.canvas,0,0,R.sw,R.sh);
+ return x.getImageData(0,0,R.sw,R.sh);
+}
+function rPreview(k,v){
+ if(!R.snap||R.busy)return;
+ R.busy=true;
+ setTimeout(function(){
+  var o=ROPS.filter(function(z){return z.k===k})[0]||{};
+  var d=rSmallData(),dat=d.data;
+  var sel=R.sel?{x:R.sel.x*R.sw/R.W,y:R.sel.y*R.sh/R.H,w:R.sel.w*R.sw/R.W,h:R.sel.h*R.sh/R.H}:null;
+  OPFN[k](dat,R.sw,R.sh,v,sel);
+  var tmp=document.createElement("canvas");tmp.width=R.sw;tmp.height=R.sh;
+  tmp.getContext("2d").putImageData(d,0,0);
+  R.ctx.clearRect(0,0,R.W,R.H);
+  R.ctx.drawImage(tmp,0,0,R.W,R.H);
+  rOverlay();
+  R.busy=false;
+ },60);
+}
+function rCommit(k,v){
+ var d=cpy(R.snap);
+ OPFN[k](d,R.W,R.H,v,R.sel);
+ R.hist.push(cpy(R.snap));if(R.hist.length>8)R.hist.shift();
+ R.snap=d;
+ rDraw(d);
+ if(!R.sel&&(k==="teeth"||k==="eye"||k==="lips"))toast("اتطبقت على الصورة كلها — للتحديد ارسم مستطيل الأول");
+}
+function rDraw(data){
+ R.ctx.putImageData(new ImageData(cpy(data),R.W,R.H),0,0);
+ rOverlay();
+}
+function rOverlay(){
+ if(!R.sel)return;
+ R.ctx.save();R.ctx.strokeStyle="#E3B978";R.ctx.lineWidth=Math.max(2,R.W/400);R.ctx.setLineDash([12,8]);
+ R.ctx.strokeRect(R.sel.x,R.sel.y,R.sel.w,R.sel.h);R.ctx.restore();
+}
+function rInfo(){
+ var t="المقاس "+R.W+"×"+R.H;
+ t+=R.sel?" · التحديد "+Math.round(R.sel.w)+"×"+Math.round(R.sel.h):" · مفيش تحديد";
+ $("#rInfo").textContent=t;
+}
+$("#rFile").onchange=function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var img=new Image();
+ img.onload=function(){
+  var MAX=1400,sc=Math.min(1,MAX/Math.max(img.width,img.height));
+  R.W=Math.round(img.width*sc);R.H=Math.round(img.height*sc);
+  var c=$("#rCanvas");c.width=R.W;c.height=R.H;
+  R.ctx=c.getContext("2d",{willReadFrequently:true});
+  R.ctx.drawImage(img,0,0,R.W,R.H);
+  R.snap=R.ctx.getImageData(0,0,R.W,R.H).data;
+  R.img=img;R.hist=[];R.sel=null;
+  R.sw=Math.min(720,R.W);R.sh=Math.round(R.H*R.sw/R.W);
+  $("#rStage").style.display="block";rInfo();rOverlay();
+  toast("الصورة اتحمّلت");
+ };
+ img.src=URL.createObjectURL(f);
+};
+$$("#rTools [data-tool]").forEach(function(b){b.onclick=function(){
+ R.tool=b.dataset.tool;$$("#rTools [data-tool]").forEach(function(x){x.classList.toggle("on",x===b)});
+ toast(R.tool==="sel"?"اسحب على الصورة تحدد":(R.tool==="dodge"?"ارسم بإيدك تفتيح":"ارسم بإيدك تغميق"));
+}});
+$("#rBrush").oninput=function(){R.brush=+this.value};
+function rPos(e){
+ var c=$("#rCanvas"),r=c.getBoundingClientRect();
+ var cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+ var cy=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+ return {x:Math.round(cx*R.W/r.width),y:Math.round(cy*R.H/r.height)};
+}
+var rDrag=null;
+function rDown(e){
+ if(!R.snap)return;e.preventDefault();
+ var p=rPos(e);
+ if(R.tool==="sel"){rDrag={x0:p.x,y0:p.y};R.sel={x:p.x,y:p.y,w:1,h:1};
+  R.tmp=document.createElement("canvas");R.tmp.width=R.W;R.tmp.height=R.H;
+  R.tmp.getContext("2d").putImageData(new ImageData(cpy(R.snap),R.W,R.H),0,0);}
+ else{rDrag={paint:true};rPaint(p);}
+}
+function rMove(e){
+ if(!rDrag||!R.snap)return;e.preventDefault();
+ var p=rPos(e);
+ if(R.tool==="sel"){R.sel={x:Math.min(rDrag.x0,p.x),y:Math.min(rDrag.y0,p.y),w:Math.abs(p.x-rDrag.x0),h:Math.abs(p.y-rDrag.y0)};
+  if(R.tmp){R.ctx.clearRect(0,0,R.W,R.H);R.ctx.drawImage(R.tmp,0,0);rOverlay()}rInfo()}
+ else rPaint(p);
+}
+function rUp(){if(rDrag&&!rDrag.paint){rInfo()}rDrag=null}
+function rPaint(p){
+ var d=cpy(R.snap),rad=Math.max(4,R.brush/2*(R.W/420));
+ var strength=R.tool==="dodge"?0.55:-0.55;
+ var x0=Math.max(0,Math.round(p.x-rad)),x1=Math.min(R.W-1,Math.round(p.x+rad));
+ var y0=Math.max(0,Math.round(p.y-rad)),y1=Math.min(R.H-1,Math.round(p.y+rad));
+ for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
+  var dx=x-p.x,dy=y-p.y,dist=Math.sqrt(dx*dx+dy*dy);
+  if(dist>rad)continue;
+  var f=(1-dist/rad)*strength,i=(y*R.W+x)*4;
+  if(f>0){d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f;d[i+2]+=(255-d[i+2])*f}
+  else{d[i]+=d[i]*f;d[i+1]+=d[i+1]*f;d[i+2]+=d[i+2]*f}
+ }
+ if(!R.histPushed){R.hist.push(cpy(R.snap));if(R.hist.length>8)R.hist.shift();R.histPushed=true}
+ R.snap=d;rDraw(d);
+}
+$("#rCanvas").addEventListener("pointerdown",function(e){R.histPushed=false;rDown(e)});
+$("#rCanvas").addEventListener("pointermove",rMove);
+window.addEventListener("pointerup",function(){rUp();R.histPushed=false});
+$("#rUndo").onclick=function(){
+ if(!R.hist.length){toast("مفيش خطوة ترجعها");return}
+ R.snap=R.hist.pop();rDraw(R.snap);toast("اترجعت خطوة");
+};
+$("#rReset").onclick=function(){
+ if(!R.img)return;
+ R.ctx.clearRect(0,0,R.W,R.H);R.ctx.drawImage(R.img,0,0,R.W,R.H);
+ R.snap=R.ctx.getImageData(0,0,R.W,R.H).data;R.hist=[];R.sel=null;rDraw(R.snap);rInfo();toast("رجعت للصورة الأصلية");
+};
+$("#rSave").onclick=function(){
+ if(!R.snap){toast("ارفع صورة الأول");return}
+ var c=document.createElement("canvas");c.width=R.W;c.height=R.H;
+ c.getContext("2d").putImageData(new ImageData(cpy(R.snap),R.W,R.H),0,0);
+ c.toBlob(function(b){
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="dastour2-retouch.png";
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+  toast("نزلت PNG");
+ },"image/png");
+};
+rRender();
 
 /* ===== التهيئة ===== */
 (function init(){
