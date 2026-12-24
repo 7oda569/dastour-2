@@ -216,6 +216,31 @@ ol.steps li{margin-bottom:6px}
 
 
 
+
+<section id="trends">
+ <h2>الترندات والإلهام<span class="n">مكتبة يدوية — بتتحدث لما تضيف انت</span></h2>
+ <p class="lead">دي مش بيانات حية ولا بتسحب من نت أو بينترست. دي مكتبتك: بتحط فيها المرجع واللينك والوسم، وبترجع لها وقت الشغل.</p>
+ <div class="card">
+  <span class="lbl">ضيف مرجع</span>
+  <div class="chips" id="trType">
+   <button class="chip on" data-tr="بوستر" type="button">بوستر</button>
+   <button class="chip" data-tr="ثمنيل" type="button">ثمنيل</button>
+   <button class="chip" data-tr="غلاف" type="button">غلاف</button>
+   <button class="chip" data-tr="سوشيال" type="button">سوشيال</button>
+   <button class="chip" data-tr="منتج" type="button">منتج</button>
+  </div>
+  <input id="trLink" placeholder="لينك المرجع (اختياري)" dir="ltr" style="text-align:left">
+  <input id="trNote" placeholder="إيه اللي عاجبك فيه؟ (سطر)">
+  <input id="trTags" placeholder="وسوم (مثال: تايبوجرافي، نبيتي)">
+  <button class="btn ghost" id="trAdd" type="button">ضيف للمكتبة</button>
+ </div>
+ <div class="card">
+  <span class="lbl">المكتبة</span>
+  <div class="chips" id="trFilter"><button class="chip on" data-tf="all" type="button">الكل</button></div>
+  <input id="trSearch" placeholder="دوّر بالوسم أو الملاحظة">
+  <div id="trList"></div>
+ </div>
+</section>
 <section id="toppers">
  <h2>صور الأوائل<span class="n">رفع متعدد + قالب واحد + اسم ودرجة + تصدير الكل</span></h2>
  <p class="lead">أداة مدرسين: ارفع صور الطلبة مرة واحدة، اختار القالب والمقاس، اكتب اسم ودرجة كل واحد، ونزّلهم كلهم. كله على جهازه.</p>
@@ -385,6 +410,7 @@ ol.steps li{margin-bottom:6px}
  <button data-t="thumb"><b>▭</b>ثمنيل</button>
  <button data-t="imgprompt"><b>◎</b>صورة←برومبت</button>
  <button data-t="toppers"><b>◫</b>أوائل</button>
+ <button data-t="trends"><b>✦</b>ترندات</button>
 </div></nav>
 <div id="toast">تم النسخ</div>
 <div id="printArea"></div>
@@ -493,7 +519,7 @@ var POPTS={
 };
 
 /* ===== التبويبات ===== */
-var TABS=["home","design","text","prompt","measure","retouch","price","invoice","library","thumb","imgprompt","toppers"];
+var TABS=["home","design","text","prompt","measure","retouch","price","invoice","library","thumb","imgprompt","toppers","trends"];
 function showTab(t){
  if(TABS.indexOf(t)<0)t="home";
  $$("section").forEach(function(s){s.classList.toggle("on",s.id===t)});
@@ -518,7 +544,8 @@ var HOME=[
  {t:"library",i:"▦",n:"المكتبة",d:"Overlays و Spaces ومراجع: رفع وتصنيف وتخزين على جهازك"},
  {t:"thumb",i:"▭",n:"الثمنيل",d:"ثمنيل 16:9 بصورتك ونصك العربي + تصدير PNG"},
  {t:"imgprompt",i:"◎",n:"صورة ← برومبت",d:"ارفع مرجع وخُد برومبت بالألوان والإضاءة والتكوين"},
- {t:"toppers",i:"◫",n:"صور الأوائل",d:"رفع متعدد + قالب واحد + اسم ودرجة + تصدير الكل"}
+ {t:"toppers",i:"◫",n:"صور الأوائل",d:"رفع متعدد + قالب واحد + اسم ودرجة + تصدير الكل"},
+ {t:"trends",i:"✦",n:"الترندات",d:"مكتبة مراجع يدوية: نوع ولينك ووسم"}
 ];
 $("#homeCards").innerHTML=HOME.map(function(h){
  return '<div class="card tap" data-go="'+h.t+'"><span class="lbl" style="font-size:14px">'+h.i+' '+esc(h.n)+'</span><div class="note" style="margin:0">'+esc(h.d)+'</div></div>';
@@ -1594,6 +1621,44 @@ $("#tpAll").onclick=function(){
   $$("#tpSize [data-tz]").forEach(function(x){x.classList.toggle("on",x.dataset.tz===TP.size)});
  }
  tpList();
+})();
+
+/* ===== الترندات (مكتبة يدوية) ===== */
+var TR={type:"بوستر",filter:"all",q:""};
+function trRender(){
+ var l=S.get("trends",[]);
+ var f=l.filter(function(x){
+  if(TR.filter!=="all"&&x.type!==TR.filter)return false;
+  if(TR.q){var q=TR.q.toLowerCase();return ((x.note||"")+" "+(x.tags||"")+" "+(x.link||"")).toLowerCase().indexOf(q)>=0}
+  return true;
+ });
+ $("#trList").innerHTML=f.length?f.map(function(x,i){
+  return '<div style="border-bottom:1px dashed rgba(200,145,62,.18);padding:8px 0">'+
+   '<div style="font-size:12.5px"><span class="tag">'+esc(x.type)+'</span> '+esc(x.note||"بدون ملاحظة")+'</div>'+
+   '<div class="note" style="margin:2px 0 4px">'+esc(x.date||"")+(x.tags?" · "+esc(x.tags):"")+'</div>'+
+   '<div class="chips" style="margin:0">'+
+    (x.link?'<a class="btn mini ghost" href="'+esc(x.link)+'" target="_blank" rel="noopener">افتح اللينك ↗</a>':"")+
+    '<button class="btn mini ghost" type="button" data-tr-rm="'+l.indexOf(x)+'" style="border-color:#8A3A48;color:#E2566B">امسح</button>'+
+   '</div></div>';
+ }).join(""):'<div class="note" style="margin:0">لسه مفيش مراجع. ضيف أول واحد من فوق.</div>';
+ $$("#trList [data-tr-rm]").forEach(function(b){b.onclick=function(){var l2=S.get("trends",[]);l2.splice(+b.dataset.trRm,1);S.set("trends",l2);trRender()}});
+}
+$("#trAdd").onclick=function(){
+ var link=($("#trLink").value||"").trim(),note=($("#trNote").value||"").trim(),tags=($("#trTags").value||"").trim();
+ if(!note&&!link){toast("اكتب ملاحظة أو لينك");return}
+ if(link&&!/^https?:\/\//i.test(link)){toast("اللينك لازم يبدأ بـ http");return}
+ var l=S.get("trends",[]);
+ l.unshift({type:TR.type,link:link,note:note,tags:tags,date:new Date().toLocaleDateString("ar-EG")});
+ S.set("trends",l);$("#trLink").value="";$("#trNote").value="";$("#trTags").value="";
+ trRender();toast("اتضاف للمكتبة");
+};
+$$("#trType [data-tr]").forEach(function(b){b.onclick=function(){TR.type=b.dataset.tr;$$("#trType [data-tr]").forEach(function(x){x.classList.toggle("on",x===b)})}});
+(function(){
+ var types=["all","بوستر","ثمنيل","غلاف","سوشيال","منتج"];
+ $("#trFilter").innerHTML=types.map(function(t,i){return '<button class="chip'+(i===0?" on":"")+'" data-tf="'+t+'" type="button">'+(t==="all"?"الكل":t)+'</button>'}).join("");
+ $$("#trFilter [data-tf]").forEach(function(b){b.onclick=function(){TR.filter=b.dataset.tf;$$("#trFilter [data-tf]").forEach(function(x){x.classList.toggle("on",x===b)});trRender()}});
+ $("#trSearch").oninput=function(){TR.q=this.value;trRender()};
+ trRender();
 })();
 
 /* ===== التهيئة ===== */
