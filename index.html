@@ -1332,6 +1332,88 @@ OPFN.frameInner=function(d,w,h,a,sel){
  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
   if(x<t||y<t||x>=w-t||y>=h-t){var i=(y*w+x)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2]}}
  return d};
+
+OPFN.handsSmooth=function(d,w,h,a,sel){
+ var bl=boxBlur(d,w,h,3),thr=16+a*0.3,k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var df=(Math.abs(d[i]-bl[i])+Math.abs(d[i+1]-bl[i+1])+Math.abs(d[i+2]-bl[i+2]))/3;
+  if(df<thr){d[i]+=(bl[i]-d[i])*k;d[i+1]+=(bl[i+1]-d[i+1])*k;d[i+2]+=(bl[i+2]-d[i+2])*k}}
+ return d};
+OPFN.hairLight=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L<0.7){var f=k*0.35*(1-L);d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f;d[i+2]+=(255-d[i+2])*f}}
+ return d};
+OPFN.vibrance=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=(mx-mn)/255;
+  var wgt=1-s;
+  var L=r*0.299+g*0.587+b*0.114;
+  d[i]=L+(r-L)*(1+k*0.6*wgt);d[i+1]=L+(g-L)*(1+k*0.6*wgt);d[i+2]=L+(b-L)*(1+k*0.6*wgt)}
+ return d};
+OPFN.colorBalance=function(d,w,h,a,sel){
+ var n=w*h,sr=0,sg=0,sb=0,i;
+ for(i=0;i<d.length;i+=4){sr+=d[i];sg+=d[i+1];sb+=d[i+2]}
+ var am=(sr+sg+sb)/(3*n),k=a/100;
+ var fr=1+((am/(sr/n||1))-1)*k,fg=1+((am/(sg/n||1))-1)*k,fb=1+((am/(sb/n||1))-1)*k;
+ for(i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  d[i]*=fr;d[i+1]*=fg;d[i+2]*=fb}
+ return d};
+OPFN.warmHighlights=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L>0.5){var s=L*k;d[i]+=s*10;d[i+1]+=s*4;d[i+2]-=s*8}}
+ return d};
+OPFN.lightCorners=function(d,w,h,a,sel){
+ var k=a/100,cx=w/2,cy=h/2,maxr=Math.sqrt(cx*cx+cy*cy);
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;
+  var dx=x-cx,dy=y-cy,rr=Math.sqrt(dx*dx+dy*dy)/maxr;
+  var f=Math.max(0,(rr-0.45)/0.55)*k*0.35,i=(y*w+x)*4;
+  d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f;d[i+2]+=(255-d[i+2])*f}
+ return d};
+OPFN.softCurve=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  for(var ch=0;ch<3;ch++){var v=d[i+ch]/255;
+   var s=v+(Math.sin((v-0.5)*Math.PI)*0.5)*k*0.3;
+   d[i+ch]=s*255}}
+ return d};
+OPFN.shadowLiftStrong=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L<0.65){var f=Math.pow(1-L,1.5)*k*0.9;
+   d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f;d[i+2]+=(255-d[i+2])*f}}
+ return d};
+OPFN.crushBlacks=function(d,w,h,a,sel){
+ var k=a/100;
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  if(L<0.4){var f=(1-L/0.4)*k*0.7;d[i]-=d[i]*f;d[i+1]-=d[i+1]*f;d[i+2]-=d[i+2]*f}}
+ return d};
+OPFN.centerLight=function(d,w,h,a,sel){
+ var k=a/100,cx=w/2,cy=h*0.45,maxr=Math.sqrt(cx*cx+cy*cy);
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;
+  var dx=x-cx,dy=y-cy,rr=Math.sqrt(dx*dx+dy*dy)/maxr;
+  var f=Math.max(0,1-rr*1.6)*k*0.35,i=(y*w+x)*4;
+  d[i]+=(255-d[i])*f;d[i+1]+=(255-d[i+1])*f;d[i+2]+=(255-d[i+2])*f}
+ return d};
+OPFN.duotone=function(d,w,h,a,sel){
+ var k=a/100,dark=[59,1,17],light=[200,145,62];
+ for(var i=0;i<d.length;i+=4){var x=((i/4)%w),y=((i/4)/w)|0;if(!inSel(x,y,sel))continue;
+  var L=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/255;
+  for(var ch=0;ch<3;ch++){var t=dark[ch]+(light[ch]-dark[ch])*L;d[i+ch]=d[i+ch]+(t-d[i+ch])*k}}
+ return d};
+OPFN.finalPolish=function(d,w,h,a,sel){
+ var k=a/100,bl=boxBlur(d,w,h,2);
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){if(!inSel(x,y,sel))continue;var i=(y*w+x)*4;
+  var df=(Math.abs(d[i]-bl[i])+Math.abs(d[i+1]-bl[i+1])+Math.abs(d[i+2]-bl[i+2]))/3;
+  if(df<18){d[i]+=(bl[i]-d[i])*k*0.5;d[i+1]+=(bl[i+1]-d[i+1])*k*0.5;d[i+2]+=(bl[i+2]-d[i+2])*k*0.5}
+  d[i]+=(d[i]-bl[i])*k*0.5;d[i+1]+=(d[i+1]-bl[i+1])*k*0.5;d[i+2]+=(d[i+2]-bl[i+2])*k*0.5}
+ return d};
 var ROPS=[
  {k:"smooth",n:"تنعيم البشرة",d:"بيمسح التفاصيل الصغيرة (مسام وخشونة) ويسيب الحواف — نفس فكرة فصل الترددات.",ph:"Filter ← Surface Blur: Radius ٦ وThreshold ١٢، أو طبقة منعّمة + ماسك على البشرة بس.",sel:true},
  {k:"pores",n:"تقليل المسام",d:"بينزّل حدة التفاصيل الدقيقة من غير ما يمسح الملامح.",ph:"Filter ← Noise ← Despeckle، وبعده Filter ← Blur ← Gaussian 0.5 على ماسك البشرة.",sel:true},
@@ -1391,6 +1473,18 @@ var ROPS=[
  {k:"bgDarken",n:"تغميق الخلفية",d:"بيغمّق الخلفية عشان العنصر يطلع — حدد الخلفية الأول.",ph:"Curves بماسك على الخلفية، أو طبقة Multiply.",sel:true},
  {k:"bgBlur",n:"بلور الخلفية",d:"بيموّه الخلفية (عمق ميدان) — حدد الخلفية الأول.",ph:"Gaussian Blur على نسخة + ماسك على الخلفية.",sel:true},
  {k:"frameInner",n:"إطار داخلي أبيض",d:"إطار أبيض رفيع جوه الصورة.",ph:"Edit ← Stroke أبيض Inside ٨px.",sel:false},
+ {k:"handsSmooth",n:"تنعيم اليدين",d:"تنعيم بشرة الإيد والأصابع جوه التحديد.",ph:"Surface Blur بماسك على الإيد.",sel:true},
+ {k:"hairLight",n:"تفتيح الشعر",d:"بيرفع درجة الشعر جوه التحديد من غير ما يغيّر لونه.",ph:"Curves بماسك على الشعر +١٠٪.",sel:true},
+ {k:"vibrance",n:"حيوية (Vibrance)",d:"بيزوّد تشبع الألوان الهادية أكتر من القوية — أذكى من التشبع.",ph:"Vibrance +٢٥ في Camera Raw.",sel:false},
+ {k:"colorBalance",n:"توازن الألوان",d:"بيعدّل القنوات على المتوسط عشان الكاست يروح.",ph:"Auto Color، أو Color Balance لكل قناة.",sel:false},
+ {k:"warmHighlights",n:"تدفئة الهايلايت",d:"دافي في الأماكن الفاتحة — لوك دافئ.",ph:"Color Balance ← Highlights +أصفر/أحمر.",sel:false},
+ {k:"lightCorners",n:"تفتيح الأطراف",d:"عكس الفينييت: بيفتّح الأطراف.",ph:"Radial Gradient أبيض بـ ١٥٪.",sel:false},
+ {k:"softCurve",n:"منحنى ناعم",d:"S-Curve خفيف: تباين من غير ما يحرق.",ph:"Curves: S خفيفة في المنتصف.",sel:false},
+ {k:"shadowLiftStrong",n:"رفع الظلال بقوة",d:"بيفتح المناطق الغامقة بقوة — للصور الليلية.",ph:"Shadows +٤٠ وCurves للنقطة الغامقة.",sel:true},
+ {k:"crushBlacks",n:"تغميق الأسود",d:"بيغمّق الظلال عشان الصورة تبقى فيها عمق.",ph:"Curves: نقطة الأسود لتحت شوية.",sel:false},
+ {k:"centerLight",n:"إضاءة المركز",d:"بيفتّح مركز الكادر — توجيه عين.",ph:"Radial Gradient أبيض Screen ٢٠٪.",sel:false},
+ {k:"duotone",n:"ديوتون هويته",d:"بيرسم الصورة بنبيتي وذهبي (هوية الهوية بتاعته).",ph:"Gradient Map من نبيتي لذهبي.",sel:false},
+ {k:"finalPolish",n:"لمسة أخيرة",d:"تنعيم خفيف + حدة خفيفة مع بعض — صقل نهائي.",ph:"Surface Blur ٤/١٠ + Unsharp ٤٠٪/1.0/2.",sel:true},
  {k:"cine",n:"تون سينمائي",d:"ظلال مايلة للأزرق/الأخضر وهايلايت دافئ، مع شوية تباين.",ph:"Color Balance: Shadows +أزرق، Highlights +أصفر/أحمر، وبعدها Curves بسيطة.",sel:false}
 ];
 function rRender(){
