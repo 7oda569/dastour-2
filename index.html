@@ -239,6 +239,7 @@ var S={
 };
 function fmt(n){n=Math.round(n*100)/100;return n.toLocaleString("en-US")}
 function px(n){return fmt(n)+"px"}
+function pxr(n){return Math.round(n)+"px"}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("on")},1600)}
 function copyText(t){
@@ -390,11 +391,11 @@ function designCompute(){
  html+='<div class="card"><span class="lbl">المقاس والشبكة</span>'+
   '<div class="spec"><span>المقاس</span><b>'+s.W+'×'+s.H+'</b></div>'+
   '<div class="spec"><span>الهامش من الأربع جهات</span><b>'+px(s.margin)+' · '+m.margin+'٪</b></div>'+
-  '<div class="spec"><span>المساحة النشطة</span><b>'+px(s.active)+'×'+px(s.H-2*s.margin)+'</b></div>'+
+  '<div class="spec"><span>المساحة النشطة</span><b dir="ltr">'+Math.round(s.active)+' × '+Math.round(s.H-2*s.margin)+' px</b></div>'+
   '<div class="spec"><span>١٢ عمود × عرض العمود</span><b>'+s.cols+' × '+px(s.col)+'</b></div>'+
   '<div class="spec"><span>الجوتر</span><b>'+px(s.g)+'</b></div>'+
-  '<div class="spec"><span>مركز الرؤية (أعلى ٥٪)</span><b>'+Math.round(s.W/2)+' , '+Math.round(s.H*0.45)+'</b></div>'+
-  '<div class="spec"><span>تقاطعات التلت</span><b>'+Math.round(s.W/3)+','+Math.round(s.H/3)+' و '+Math.round(s.W*2/3)+','+Math.round(s.H*2/3)+'</b></div>'+
+  '<div class="spec"><span>مركز الرؤية (أعلى ٥٪)</span><b dir="ltr">'+Math.round(s.W/2)+' , '+Math.round(s.H*0.45)+'</b></div>'+
+  '<div class="spec"><span>تقاطعات التلت</span><b dir="ltr">'+Math.round(s.W/3)+', '+Math.round(s.H/3)+' / '+Math.round(s.W*2/3)+', '+Math.round(s.H*2/3)+'</b></div>'+
   '<div class="note">الهامش '+m.margin+'٪ جوه نطاق ٥–٨٪ (قاعدة ٢٤). الجوتر ١٦px = ضعف وحدة المسافة ٨.</div></div>';
  html+='<div class="card"><span class="lbl">سكيل الخط — '+esc(m.n)+'</span>'+
   '<div class="spec"><span>العنوان</span><b>'+px(s.title)+' · وزن '+m.w[0]+' · تباعد '+s.titleLH+'</b></div>'+
@@ -618,7 +619,7 @@ function renderGrid(){
   '<div class="spec"><span>المساحة النشطة</span><b>'+px(active)+' × '+px(H-2*margin)+'</b></div>'+
   '<div class="spec"><span>عرض العمود ('+cols+' عمود)</span><b>'+px(col)+'</b></div>'+
   '<div class="spec"><span>الجوتر</span><b>'+px(g)+'</b></div>'+
-  '<div class="spec"><span>مركز الرؤية</span><b>'+Math.round(W/2)+' , '+Math.round(H*0.45)+'</b></div>'+
+  '<div class="spec"><span>مركز الرؤية</span><b dir="ltr">'+Math.round(W/2)+' , '+Math.round(H*0.45)+'</b></div>'+
   (mp<5||mp>8?'<div class="warn">الهامش '+mp+'٪ برة نطاق ٥–٨٪ (قاعدة ٢٤). على '+W+'px يعني '+Math.round(W*0.05)+' لـ '+Math.round(W*0.08)+'px.</div>':'');
  var box=$("#gPrev"),bw=box.clientWidth||300;
  var sx=bw/W,sh=Math.round(H*sx);
