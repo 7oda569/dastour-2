@@ -215,6 +215,31 @@ ol.steps li{margin-bottom:6px}
 
 
 
+
+<section id="toppers">
+ <h2>صور الأوائل<span class="n">رفع متعدد + قالب واحد + اسم ودرجة + تصدير الكل</span></h2>
+ <p class="lead">أداة مدرسين: ارفع صور الطلبة مرة واحدة، اختار القالب والمقاس، اكتب اسم ودرجة كل واحد، ونزّلهم كلهم. كله على جهازه.</p>
+ <div class="card">
+  <span class="lbl">صور الطلبة</span>
+  <input id="tpFiles" type="file" accept="image/*" multiple>
+  <span class="lbl">القالب</span>
+  <div class="chips" id="tpTpl">
+   <button class="chip on" data-tt="gold" type="button">ذهبي فخم</button>
+   <button class="chip" data-tt="burgundy" type="button">نبيتي</button>
+   <button class="chip" data-tt="white" type="button">أبيض بسيط</button>
+  </div>
+  <span class="lbl">المقاس</span>
+  <div class="chips" id="tpSize">
+   <button class="chip on" dir="ltr" data-tz="1080x1350" type="button">1080×1350</button>
+   <button class="chip" dir="ltr" data-tz="1080x1080" type="button">1080×1080</button>
+  </div>
+  <span class="lbl">العنوان فوق الاسم</span>
+  <input id="tpHead" value="الأول على المدرسة">
+  <div class="chips" style="margin-top:10px"><button class="btn mini" id="tpAll" type="button">نزّل الكل</button></div>
+  <div class="note">التنزيل بيبدأ صورة صورة. لو المتصفح منع أكتر من تنزيل، اسمح بيهم من الشريط اللي فوق.</div>
+ </div>
+ <div class="card"><span class="lbl">الطلبة</span><div id="tpList"></div></div>
+</section>
 <section id="imgprompt">
  <h2>صورة ← برومبت<span class="n">ارفع مرجع، وخُد برومبت بنفس اللون والإضاءة</span></h2>
  <p class="lead">بيقرا الصورة على جهازك: الألوان المسيطرة وأكوادها، الإضاءة، التباين، الدفء، والتكوين — ويطلع برومبت إنجليزي جاهز بنفس الروح.</p>
@@ -359,6 +384,7 @@ ol.steps li{margin-bottom:6px}
  <button data-t="library"><b>▦</b>مكتبة</button>
  <button data-t="thumb"><b>▭</b>ثمنيل</button>
  <button data-t="imgprompt"><b>◎</b>صورة←برومبت</button>
+ <button data-t="toppers"><b>◫</b>أوائل</button>
 </div></nav>
 <div id="toast">تم النسخ</div>
 <div id="printArea"></div>
@@ -467,7 +493,7 @@ var POPTS={
 };
 
 /* ===== التبويبات ===== */
-var TABS=["home","design","text","prompt","measure","retouch","price","invoice","library","thumb","imgprompt"];
+var TABS=["home","design","text","prompt","measure","retouch","price","invoice","library","thumb","imgprompt","toppers"];
 function showTab(t){
  if(TABS.indexOf(t)<0)t="home";
  $$("section").forEach(function(s){s.classList.toggle("on",s.id===t)});
@@ -491,7 +517,8 @@ var HOME=[
  {t:"invoice",i:"▧",n:"فاتورة عميل",d:"بنود وضريبة ومدفوع مقدمًا + فاتورة تتطبع أو تتحفظ PDF"},
  {t:"library",i:"▦",n:"المكتبة",d:"Overlays و Spaces ومراجع: رفع وتصنيف وتخزين على جهازك"},
  {t:"thumb",i:"▭",n:"الثمنيل",d:"ثمنيل 16:9 بصورتك ونصك العربي + تصدير PNG"},
- {t:"imgprompt",i:"◎",n:"صورة ← برومبت",d:"ارفع مرجع وخُد برومبت بالألوان والإضاءة والتكوين"}
+ {t:"imgprompt",i:"◎",n:"صورة ← برومبت",d:"ارفع مرجع وخُد برومبت بالألوان والإضاءة والتكوين"},
+ {t:"toppers",i:"◫",n:"صور الأوائل",d:"رفع متعدد + قالب واحد + اسم ودرجة + تصدير الكل"}
 ];
 $("#homeCards").innerHTML=HOME.map(function(h){
  return '<div class="card tap" data-go="'+h.t+'"><span class="lbl" style="font-size:14px">'+h.i+' '+esc(h.n)+'</span><div class="note" style="margin:0">'+esc(h.d)+'</div></div>';
@@ -1472,6 +1499,102 @@ $("#ipFile").onchange=function(){
  var f=this.files&&this.files[0];if(!f)return;
  var im=new Image();im.onload=function(){ipRender(ipAnalyze(im));toast("اتقريت")};im.src=URL.createObjectURL(f);
 };
+
+/* ===== صور الأوائل ===== */
+var TP={items:[],tpl:"gold",size:"1080x1350",head:"الأول على المدرسة"};
+var TPL={gold:{bg:"#2A000C",accent:"#C8913E",text:"#FDFEFE",line:"#C8913E"},burgundy:{bg:"#3B0111",accent:"#E3B978",text:"#FDFEFE",line:"#E3B978"},white:{bg:"#FDFEFE",accent:"#3B0111",text:"#3B0111",line:"#3B0111"}};
+function tpDims(){var a=TP.size.split("x");return {W:+a[0],H:+a[1]}}
+function tpRenderOne(it){
+ return new Promise(function(res){
+  var d=tpDims(),W=d.W,H=d.H,t=TPL[TP.tpl];
+  var c=document.createElement("canvas");c.width=W;c.height=H;
+  var x=c.getContext("2d");
+  x.fillStyle=t.bg;x.fillRect(0,0,W,H);
+  var pad=Math.round(W*0.045),ph=Math.round(H*0.66),pw=W-pad*2;
+  // صورة مغطية للإطار
+  if(it.img){
+   var ir=it.img.width/it.img.height,cr=pw/ph,sx,sy,sw,sh;
+   if(ir>cr){sh=it.img.height;sw=sh*cr;sx=(it.img.width-sw)/2;sy=0}
+   else{sw=it.img.width;sh=sw/cr;sx=0;sy=(it.img.height-sh)/2}
+   x.save();x.beginPath();x.rect(pad,pad,pw,ph);x.clip();
+   x.drawImage(it.img,sx,sy,sw,sh,pad,pad,pw,ph);x.restore();
+  }else{x.fillStyle=t.accent;x.fillRect(pad,pad,pw,ph)}
+  x.strokeStyle=t.line;x.lineWidth=Math.max(2,Math.round(W*0.004));x.strokeRect(pad,pad,pw,ph);
+  // بلوك الاسم
+  var y0=pad+ph+Math.round(H*0.035);
+  var head=(TP.head||"").trim(),name=(it.name||"").trim(),grade=(it.grade||"").trim();
+  x.textAlign="center";
+  if(head){x.fillStyle=t.accent;x.font="700 "+Math.round(W*0.032)+"px Cairo, sans-serif";x.fillText(head,W/2,y0+Math.round(W*0.032))}
+  var nameSize=Math.round(W*0.075);if(name.length>18)nameSize=Math.round(nameSize*0.78);
+  x.fillStyle=t.text;x.font="900 "+nameSize+"px Cairo, sans-serif";
+  x.fillText(name||"اسم الطالب",W/2,y0+Math.round(W*0.032)+nameSize*1.35);
+  if(grade){x.fillStyle=t.accent;x.font="700 "+Math.round(W*0.042)+"px Cairo, sans-serif";x.fillText(grade,W/2,y0+Math.round(W*0.032)+nameSize*1.35+Math.round(W*0.06))}
+  c.toBlob(function(b){res({blob:b,url:URL.createObjectURL(b)})},"image/png");
+ });
+}
+function tpList(){
+ var box=$("#tpList");
+ if(!TP.items.length){box.innerHTML='<div class="note" style="margin:0">لسه مفيش صور. ارفع صور الطلبة.</div>';return}
+ box.innerHTML=TP.items.map(function(it,i){
+  return '<div style="display:flex;gap:9px;align-items:center;border-bottom:1px dashed rgba(200,145,62,.18);padding:8px 0">'+
+   '<img src="'+it.url+'" style="width:64px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">'+
+   '<div style="flex:1;min-width:0">'+
+   '<input data-tp-name="'+i+'" value="'+esc(it.name||"")+'" placeholder="اسم الطالب" style="margin:0 0 5px">'+
+   '<input data-tp-grade="'+i+'" value="'+esc(it.grade||"")+'" placeholder="الدرجة / التقدير" style="margin:0">'+
+   '<div class="chips" style="margin:6px 0 0"><button class="btn mini ghost" type="button" data-tp-dl="'+i+'">نزّل</button><button class="btn mini ghost" type="button" data-tp-rm="'+i+'" style="border-color:#8A3A48;color:#E2566B">امسح</button></div>'+
+   '</div></div>';
+ }).join("");
+ $$("#tpList [data-tp-name]").forEach(function(el){el.oninput=function(){TP.items[+el.dataset.tpName].name=el.value;S.set("toppers",{head:TP.head,tpl:TP.tpl,size:TP.size})}});
+ $$("#tpList [data-tp-grade]").forEach(function(el){el.oninput=function(){TP.items[+el.dataset.tpGrade].grade=el.value}});
+ $$("#tpList [data-tp-dl]").forEach(function(b){b.onclick=function(){tpSave(+b.dataset.tpDl)}});
+ $$("#tpList [data-tp-rm]").forEach(function(b){b.onclick=function(){TP.items.splice(+b.dataset.tpRm,1);tpList()}});
+}
+function tpSave(i){
+ var it=TP.items[i];if(!it)return;
+ tpRenderOne(it).then(function(out){
+  var a=document.createElement("a");a.href=out.url;
+  a.download="top-"+(it.name||("student-"+(i+1))).replace(/\s+/g,"-")+".png";
+  document.body.appendChild(a);a.click();a.remove();
+  toast("نزلت صورة "+(it.name||i+1));
+ });
+}
+$("#tpFiles").onchange=function(){
+ var fs=Array.prototype.slice.call(this.files||[]);if(!fs.length)return;
+ var n=0;
+ fs.forEach(function(f){
+  var im=new Image();
+  im.onload=function(){
+   TP.items.push({img:im,url:URL.createObjectURL(f),name:f.name.replace(/\.[^.]+$/,"").replace(/[-_]/g," "),grade:""});
+   n++;if(n===fs.length){tpList();toast("اتضاف "+n+" صورة")}
+  };
+  im.onerror=function(){n++};
+  im.src=URL.createObjectURL(f);
+ });
+ this.value="";
+};
+$$("#tpTpl [data-tt]").forEach(function(b){b.onclick=function(){
+ TP.tpl=b.dataset.tt;$$("#tpTpl [data-tt]").forEach(function(x){x.classList.toggle("on",x===b)});
+ S.set("toppers",{head:TP.head,tpl:TP.tpl,size:TP.size});toast("القالب اتغير")}});
+$$("#tpSize [data-tz]").forEach(function(b){b.onclick=function(){
+ TP.size=b.dataset.tz;$$("#tpSize [data-tz]").forEach(function(x){x.classList.toggle("on",x===b)})}});
+$("#tpHead").oninput=function(){TP.head=this.value;S.set("toppers",{head:TP.head,tpl:TP.tpl,size:TP.size})};
+$("#tpAll").onclick=function(){
+ if(!TP.items.length){toast("ارفع صور الأول");return}
+ var i=0;
+ (function next(){
+  if(i>=TP.items.length){toast("خلص التنزيل");return}
+  tpSave(i);i++;setTimeout(next,700);
+ })();
+};
+(function(){
+ var st=S.get("toppers",null);
+ if(st){TP.tpl=st.tpl||"gold";TP.size=st.size||"1080x1350";TP.head=st.head||TP.head;
+  $("#tpHead").value=TP.head;
+  $$("#tpTpl [data-tt]").forEach(function(x){x.classList.toggle("on",x.dataset.tt===TP.tpl)});
+  $$("#tpSize [data-tz]").forEach(function(x){x.classList.toggle("on",x.dataset.tz===TP.size)});
+ }
+ tpList();
+})();
 
 /* ===== التهيئة ===== */
 (function init(){
