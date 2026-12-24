@@ -211,6 +211,39 @@ ol.steps li{margin-bottom:6px}
  <div class="card"><span class="lbl">اللي مش هيتعمل في المتصفح بجودة كافية</span>
   <div class="note">هيلينج وكلون كونتنت أوير، ماسك بشرة بالـ AI، وتصحيح عدسة: محتاجة أدوبي. الأرقام والخطوات في دستور ١ (قواعد الريتاتش).</div></div>
 </section>
+
+<section id="invoice">
+ <h2>فاتورة عميل<span class="n">فورم بسيط ← فاتورة تتطبع أو تتحفظ PDF</span></h2>
+ <p class="lead">املأ بياناتك مرة واحدة، وبعدها كل فاتورة بنودها وخلاص. كل حاجة في متصفحك، والفاتورة نفسها مش بتروح لأي سيرفر.</p>
+ <div class="card">
+  <span class="lbl">بياناتك (بتتحفظ)</span>
+  <input id="iName" placeholder="اسمك">
+  <input id="iBiz" placeholder="النشاط / اسم الاستوديو (اختياري)">
+  <input id="iPhone" placeholder="تليفون">
+  <input id="iEmail" placeholder="إيميل">
+ </div>
+ <div class="card">
+  <span class="lbl">الفاتورة</span>
+  <div class="chips"><input id="iNo" placeholder="رقم الفاتورة" dir="ltr" style="width:58%;margin:0"><input id="iDate" type="date" style="width:38%;margin:0"></div>
+  <input id="iClient" placeholder="اسم العميل">
+  <input id="iCPhone" placeholder="تليفون العميل (اختياري)">
+  <span class="lbl">البنود</span>
+  <div id="iItems"></div>
+  <button class="btn ghost" id="iAdd" type="button">+ بند</button>
+  <div class="chips" style="margin-top:10px"><input id="iDisc" type="number" placeholder="خصم ٪" style="width:31%;margin:0"><input id="iTax" type="number" placeholder="ضريبة ٪" style="width:31%;margin:0"><input id="iPaid" type="number" placeholder="مدفوع مقدمًا" style="width:31%;margin:0"></div>
+  <input id="iTerms" placeholder="شروط السداد">
+  <input id="iNotes" placeholder="ملاحظات">
+  <div id="iOut"></div>
+  <div class="chips" style="margin-top:10px">
+   <button class="btn mini" id="iPrint" type="button">اطبع / احفظ PDF</button>
+   <button class="btn mini ghost" id="iCopy" type="button">انسخ النص</button>
+   <button class="btn mini ghost" id="iSave" type="button">احفظ الفاتورة</button>
+  </div>
+ </div>
+ <div class="card"><span class="lbl">المحفوظ</span><div id="iList"></div>
+  <div class="note">الفاتورة الضريبية الرسمية محتاجة تسجيل ضريبي وترقيم من مصلحة الضرائب — دي فاتورة شغل بينك وبين عميلك.</div>
+ </div>
+</section>
 <section id="price">
  <h2>سعّر شغلك<span class="n">حاسبة تكلفة وباقات + عرض سعر يتطبع</span></h2>
  <p class="lead">احسب بالساعات والبنود، وبعدين اطلع عرض سعر جاهز للطبع أو الحفظ PDF من المتصفح.</p>
@@ -253,6 +286,7 @@ ol.steps li{margin-bottom:6px}
  <button data-t="prompt"><b>✦</b>بروبت</button>
  <button data-t="measure"><b>⌗</b>قياس</button>
  <button data-t="retouch"><b>◐</b>ريتاتش</button><button data-t="price"><b>₤</b>سعر</button>
+ <button data-t="invoice"><b>▧</b>فاتورة</button>
 </div></nav>
 <div id="toast">تم النسخ</div>
 <div id="printArea"></div>
@@ -361,7 +395,7 @@ var POPTS={
 };
 
 /* ===== التبويبات ===== */
-var TABS=["home","design","text","prompt","measure","retouch","price"];
+var TABS=["home","design","text","prompt","measure","retouch","price","invoice"];
 function showTab(t){
  if(TABS.indexOf(t)<0)t="home";
  $$("section").forEach(function(s){s.classList.toggle("on",s.id===t)});
@@ -381,7 +415,8 @@ var HOME=[
  {t:"prompt",i:"✦",n:"بروبتاتي",d:"بنّاء برومبت بسبعة بنود، وحفظ وتصدير واستيراد"},
  {t:"measure",i:"⌗",n:"القياس",d:"حاسبة تباين WCAG + شبكة ١٢ عمود وهوامش ومركز رؤية"},
  {t:"retouch",i:"◐",n:"الريتاتش",d:"١٠ عمليات على الصورة في المتصفح + تصدير PNG"},
- {t:"price",i:"₤",n:"سعّر شغلك",d:"ساعات وبنود وخصم وضريبة + باقات + عرض سعر يتطبع"}
+ {t:"price",i:"₤",n:"سعّر شغلك",d:"ساعات وبنود وخصم وضريبة + باقات + عرض سعر يتطبع"},
+ {t:"invoice",i:"▧",n:"فاتورة عميل",d:"بنود وضريبة ومدفوع مقدمًا + فاتورة تتطبع أو تتحفظ PDF"}
 ];
 $("#homeCards").innerHTML=HOME.map(function(h){
  return '<div class="card tap" data-go="'+h.t+'"><span class="lbl" style="font-size:14px">'+h.i+' '+esc(h.n)+'</span><div class="note" style="margin:0">'+esc(h.d)+'</div></div>';
@@ -995,6 +1030,107 @@ $("#rSave").onclick=function(){
 };
 rRender();
 
+/* ===== الفاتورة ===== */
+var I=S.get("invoice",{me:{name:"محمود حسين",biz:"",phone:"",email:""},no:"",date:"",client:"",cphone:"",
+ items:[{d:"تصميم بوستر",q:1,p:500}],disc:0,tax:0,paid:0,terms:"السداد خلال ٧ أيام",notes:""});
+function iDefNo(){
+ if(!I.no){var d=new Date();I.no="INV-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"-01"}
+ return I.no;
+}
+function iDefDate(){if(!I.date){var d=new Date();I.date=d.toISOString().slice(0,10)}return I.date}
+function iCollect(){
+ I.me={name:$("#iName").value,biz:$("#iBiz").value,phone:$("#iPhone").value,email:$("#iEmail").value};
+ I.no=$("#iNo").value;I.date=$("#iDate").value;I.client=$("#iClient").value;I.cphone=$("#iCPhone").value;
+ I.disc=num($("#iDisc").value);I.tax=num($("#iTax").value);I.paid=num($("#iPaid").value);
+ I.terms=$("#iTerms").value;I.notes=$("#iNotes").value;
+ S.set("invoice",I);
+}
+function iCalc(){
+ var sub=0;
+ I.items.forEach(function(it){sub+=num(it.q)*num(it.p)});
+ var disc=sub*num(I.disc)/100,taxable=sub-disc,tax=taxable*num(I.tax)/100,total=taxable+tax,due=total-num(I.paid);
+ return {sub:sub,disc:disc,tax:tax,total:total,due:due};
+}
+function iItems(){
+ $("#iItems").innerHTML=I.items.map(function(it,i){
+  return '<div class="chips" style="align-items:center;margin-bottom:6px"><input data-it-d="'+i+'" value="'+esc(it.d)+'" placeholder="وصف البند" style="width:46%;margin:0"><input data-it-q="'+i+'" type="number" value="'+it.q+'" inputmode="decimal" style="width:18%;margin:0" placeholder="كمية"><input data-it-p="'+i+'" type="number" value="'+it.p+'" inputmode="decimal" style="width:22%;margin:0" placeholder="سعر"><button class="btn mini ghost" type="button" data-it-rm="'+i+'" style="border-color:#8A3A48;color:#E2566B">×</button></div>';
+ }).join("");
+ $$("#iItems [data-it-d]").forEach(function(el){el.oninput=function(){I.items[+el.dataset.itD].d=el.value;iCollect();iSheet()}});
+ $$("#iItems [data-it-q]").forEach(function(el){el.oninput=function(){I.items[+el.dataset.itQ].q=num(el.value);iCollect();iSheet()}});
+ $$("#iItems [data-it-p]").forEach(function(el){el.oninput=function(){I.items[+el.dataset.itP].p=num(el.value);iCollect();iSheet()}});
+ $$("#iItems [data-it-rm]").forEach(function(b){b.onclick=function(){I.items.splice(+b.dataset.itRm,1);if(!I.items.length)I.items.push({d:"",q:1,p:0});iCollect();iItems();iSheet()}});
+}
+function iSheet(){
+ var t=iCalc(),d=I.date?new Date(I.date).toLocaleDateString("ar-EG"):"";
+ var rows=I.items.filter(function(it){return (it.d||"").trim()||num(it.p)}).map(function(it){
+  return '<div class="srow"><span>'+esc(it.d||"بند")+' × '+fmt(num(it.q))+'</span><span>'+fmt(num(it.q)*num(it.p))+' ج.م</span></div>';
+ }).join("");
+ var me=[I.me.name,I.me.biz,I.me.phone,I.me.email].filter(function(x){return (x||"").trim()});
+ var html='<div class="sheet"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">'+
+  '<div><h3>فاتورة</h3><div class="mut">'+esc(I.no||iDefNo())+' · '+esc(d)+'</div></div>'+
+  '<div class="mut" style="text-align:left">'+me.map(function(x){return esc(x)}).join("<br>")+'</div></div>'+
+  '<div class="mut" style="margin:10px 0 6px">فاتورة إلى: '+(I.client?esc(I.client):"—")+(I.cphone?" · "+esc(I.cphone):"")+'</div>'+
+  rows+
+  '<div class="srow"><span>الإجمالي الفرعي</span><span>'+fmt(t.sub)+' ج.م</span></div>'+
+  (t.disc>0?'<div class="srow"><span>خصم '+fmt(num(I.disc))+'٪</span><span>−'+fmt(t.disc)+' ج.م</span></div>':"")+
+  (t.tax>0?'<div class="srow"><span>ضريبة '+fmt(num(I.tax))+'٪</span><span>+'+fmt(t.tax)+' ج.م</span></div>':"")+
+  '<div class="tot"><span>الإجمالي</span><span>'+fmt(t.total)+' ج.م</span></div>'+
+  (num(I.paid)>0?'<div class="srow"><span>مدفوع مقدمًا</span><span>'+fmt(num(I.paid))+' ج.م</span></div><div class="tot"><span>المتبقي</span><span>'+fmt(t.due)+' ج.م</span></div>':"")+
+  ((I.terms||"").trim()?'<div class="mut" style="margin-top:8px">'+esc(I.terms)+'</div>':"")+
+  ((I.notes||"").trim()?'<div class="mut">'+esc(I.notes)+'</div>':"")+
+  '<div class="mut" style="margin-top:10px">صدرت من دستور ٢</div></div>';
+ $("#iOut").innerHTML=html;
+ return html;
+}
+function iFill(){
+ $("#iName").value=I.me.name||"";$("#iBiz").value=I.me.biz||"";$("#iPhone").value=I.me.phone||"";$("#iEmail").value=I.me.email||"";
+ $("#iNo").value=iDefNo();$("#iDate").value=iDefDate();$("#iClient").value=I.client||"";$("#iCPhone").value=I.cphone||"";
+ $("#iDisc").value=I.disc||0;$("#iTax").value=I.tax||0;$("#iPaid").value=I.paid||0;
+ $("#iTerms").value=I.terms||"";$("#iNotes").value=I.notes||"";
+ iItems();iSheet();iList();
+}
+function iList(){
+ var l=S.get("invoices",[]);
+ if(!l.length){$("#iList").innerHTML='<div class="note" style="margin:0">لسه مفيش فواتير محفوظة.</div>';return}
+ $("#iList").innerHTML=l.map(function(v,i){
+  return '<div class="spec" style="display:block"><span><b style="color:var(--gold2)" dir="ltr">'+esc(v.no)+'</b> · '+esc(v.client||"—")+' · '+fmt(v.total)+' ج.م</span>'+
+   '<div class="chips" style="margin:6px 0 0"><button class="btn mini ghost" type="button" data-in-open="'+i+'">افتح</button><button class="btn mini ghost" type="button" data-in-rm="'+i+'" style="border-color:#8A3A48;color:#E2566B">امسح</button></div></div>';
+ }).join("");
+ $$("#iList [data-in-open]").forEach(function(b){b.onclick=function(){
+  var v=S.get("invoices",[])[+b.dataset.inOpen];if(!v)return;
+  I=JSON.parse(JSON.stringify(v));S.set("invoice",I);iFill();toast("الفاتورة اتفتحت — عدّلها واحفظها كنسخة جديدة")}});
+ $$("#iList [data-in-rm]").forEach(function(b){b.onclick=function(){var l2=S.get("invoices",[]);l2.splice(+b.dataset.inRm,1);S.set("invoices",l2);iList()}});
+}
+["iName","iBiz","iPhone","iEmail","iNo","iDate","iClient","iCPhone","iDisc","iTax","iPaid","iTerms","iNotes"].forEach(function(id){
+ var el=$("#"+id);if(el)el.oninput=function(){iCollect();iSheet()};
+});
+$("#iAdd").onclick=function(){I.items.push({d:"",q:1,p:0});iCollect();iItems();iSheet()};
+$("#iPrint").onclick=function(){iCollect();$("#printArea").innerHTML=iSheet();window.print()};
+$("#iCopy").onclick=function(){
+ var t=iCalc(),L2=["فاتورة "+(I.no||"")+" — "+(I.date?new Date(I.date).toLocaleDateString("ar-EG"):""),"من: "+[I.me.name,I.me.biz,I.me.phone].filter(Boolean).join(" · "),"إلى: "+(I.client||"—"),""];
+ I.items.forEach(function(it){L2.push((it.d||"بند")+" × "+fmt(num(it.q))+" = "+fmt(num(it.q)*num(it.p))+" ج.م")});
+ L2.push("","الإجمالي الفرعي: "+fmt(t.sub)+" ج.م");
+ if(t.disc>0)L2.push("خصم: −"+fmt(t.disc)+" ج.م");
+ if(t.tax>0)L2.push("ضريبة: +"+fmt(t.tax)+" ج.م");
+ L2.push("الإجمالي: "+fmt(t.total)+" ج.م");
+ if(num(I.paid)>0)L2.push("مدفوع: "+fmt(num(I.paid))+" ج.م · المتبقي: "+fmt(t.due)+" ج.م");
+ if((I.terms||"").trim())L2.push("",I.terms);
+ copyText(L2.join("\n"));
+};
+$("#iSave").onclick=function(){
+ iCollect();var t=iCalc();
+ if(!(I.client||"").trim()||!t.total){toast("اكتب اسم العميل وبند واحد على الأقل");return}
+ var l=S.get("invoices",[]);
+ var rec={no:I.no,date:I.date,client:I.client,total:t.total,me:I.me,items:I.items,disc:I.disc,tax:I.tax,paid:I.paid,terms:I.terms,notes:I.notes,cphone:I.cphone};
+ var idx=-1;l.forEach(function(x,i){if(x.no===rec.no)idx=i});
+ if(idx>=0)l[idx]=rec;else l.unshift(rec);
+ S.set("invoices",l);iList();
+ // رقم جديد للفاتورة اللي بعدها
+ var n=I.no.split("-");if(n.length===3){var k=parseInt(n[2],10)+1;I.no=n[0]+"-"+n[1]+"-"+("0"+k).slice(-2);$("#iNo").value=I.no;S.set("invoice",I)}
+ toast("الفاتورة اتحفظت — الرقم اللي بعدها جاهز");
+};
+iFill();
+
 /* ===== التهيئة ===== */
 (function init(){
  var c=S.get("contrast",null);
@@ -1004,9 +1140,10 @@ rRender();
  $("#wHours").value=wState.hours;$("#wRate").value=wState.rate;$("#wDisc").value=wState.disc;$("#wTax").value=wState.tax;
  $("#qProject").value=wState.project||"";$("#qClient").value=wState.client||"";$("#qNotes").value=wState.notes||"";
  renderExtras();renderPacks();renderPrice();renderContrast();renderGrid();
+ if(typeof iFill==="function")iFill();
  $("#wipe").onclick=function(){
   if(!window.confirm("هتمسح كل حاجة محفوظة في المتصفح: البروبتات، وآخر قيم الأدوات. متأكد؟"))return;
-  ["design","text","prompt","prompts","contrast","grid","price"].forEach(function(k){S.del(k)});
+  ["design","text","prompt","prompts","contrast","grid","price","invoice","invoices"].forEach(function(k){S.del(k)});
   location.reload();
  };
  showTab((location.hash||"").replace("#","")||"home");
