@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دستور ٢ — أدوات شغل المصمم</title>
+<meta name="theme-color" content="#2A000C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&family=Amiri:wght@700&family=Tajawal:wght@400;700&family=Reem+Kufi:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Almarai:wght@300;400;700;800&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2A000C;--bg2:#3B0111;--card:#4A0016;--gold:#C8913E;--gold2:#E3B978;--w:#FDFEFE;--m:#C9A9A9;--line:rgba(200,145,62,.28);--ok:#57C08B;--bad:#E2566B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(180deg,#3B0111,#2A000C 60%,#220009);color:var(--w);font-family:Cairo,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.8;padding-bottom:88px}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header{padding:20px 0 6px;text-align:center}
+.logo{font-family:Amiri,serif;font-size:36px;color:var(--gold);line-height:1.1}
+.sub{font-size:12px;color:var(--m);margin-top:2px}
+h2{font-size:18px;margin:16px 0 2px}
+h2 .n{display:block;font-size:11.5px;color:var(--gold);font-weight:400}
+p.lead{color:var(--m);font-size:12.5px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:11px}
+.card.tap{cursor:pointer}
+.lbl{font-size:12px;color:var(--gold2);font-weight:700;display:block;margin:10px 0 6px}
+.lbl:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}
+.chip{background:#3B0111;border:1px solid var(--line);color:var(--w);border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--gold);color:#2A000C;border-color:var(--gold);font-weight:700}
+select,input,textarea{width:100%;background:#3B0111;color:var(--w);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;margin-bottom:8px}
+textarea{min-height:110px;resize:vertical}
+.btn{display:block;width:100%;background:var(--gold);color:#2A000C;border:0;border-radius:11px;padding:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);font-weight:400;font-size:13px;padding:9px}
+.btn.mini{width:auto;display:inline-block;padding:6px 10px;font-size:12px;border-radius:9px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(200,145,62,.18)}
+.row:last-child{border-bottom:0}
+.row .k{font-size:13px}
+.row .k small{display:block;font-size:10.5px;color:var(--m);line-height:1.5}
+.row .v{font-size:14.5px;font-weight:700;color:var(--gold2);white-space:nowrap;direction:ltr}
+.tag{display:inline-block;font-size:10px;background:rgba(200,145,62,.16);color:var(--gold2);border-radius:5px;padding:0 6px;margin-inline-start:5px}
+.note{font-size:11px;color:var(--m);line-height:1.7;margin:8px 0 0}
+.warn{font-size:11.5px;color:var(--gold2);background:rgba(200,145,62,.12);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:9px;line-height:1.7}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.rule{display:inline-flex;align-items:center;gap:5px;background:rgba(200,145,62,.13);border:1px solid var(--line);color:var(--gold2);border-radius:8px;padding:4px 8px;font-size:11px;text-decoration:none;margin:3px 3px 0 0;line-height:1.5}
+.rule b{direction:ltr;font-size:11.5px}
+.preview{background:#3B0111;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;overflow:hidden}
+section{display:none}section.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(42,0,12,.97);border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:9}
+.nav{max-width:520px;margin:0 auto;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;background:none;border:0;color:var(--m);font:inherit;font-size:9.5px;padding:6px 1px;cursor:pointer;line-height:1.3}
+.nav button b{display:block;font-size:15px;margin-bottom:1px;font-weight:400}
+.nav button.on{color:var(--gold)}
+#toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--gold);color:#2A000C;font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.gridbox{position:relative;background:#2A000C;border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden}
+.gridbox .mgn{position:absolute;border:1px dashed var(--gold);opacity:.55}
+.gridbox .col{position:absolute;top:0;bottom:0;background:rgba(200,145,62,.16);border-inline:1px solid rgba(200,145,62,.25)}
+.gridbox .vc{position:absolute;left:0;right:0;height:1px;background:var(--bad);opacity:.7}
+.spec{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(200,145,62,.18);font-size:12.5px}
+.spec:last-child{border:0}
+.spec b{direction:ltr;color:var(--gold2)}
+ol.steps{margin:6px 0 0;padding-inline-start:18px;font-size:12.5px;line-height:1.85}
+ol.steps li{margin-bottom:6px}
+.sheet{background:#fff;color:#111;border-radius:12px;padding:16px;margin-top:10px}
+.sheet h3{margin:0 0 2px;font-size:17px;color:#111}
+.sheet .srow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #e6e6e6;font-size:12.5px}
+.sheet .tot{display:flex;justify-content:space-between;font-weight:700;padding-top:8px;font-size:14px}
+.sheet .mut{color:#666;font-size:11.5px}
+.printonly{display:none}
+@media print{
+ html,body{background:#fff!important;color:#000!important;padding:0!important}
+ body>*{display:none!important}
+ #printArea{display:block!important;position:static!important;padding:0}
+ #printArea .sheet{border-radius:0;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<header>
+ <div class="logo">دستور ٢</div>
+ <div class="sub">أدوات شغل المصمم — كلها على الموبايل، من غير فوتوشوب</div>
+</header>
+<section id="home" class="on">
+ <h2>الأداة الأم<span class="n">كل أداة بتشتغل لوحدها — واللي مش متاح في المتصفح مكتوب صريح</span></h2>
+ <p class="lead">دستور ٢ هو دستور ١ بالأدوات: نفس الأرقام والقواعد، بس هنا بتحسب وتطلع النتيجة على طول. بياناتك كلها في متصفحك، مفيش سيرفر ومفيش رفع.</p>
+ <div id="homeCards"></div>
+ <div class="card">
+  <span class="lbl">المرحلة ٢ — لسه مش موجودة</span>
+  <div class="note">محرر ريتاتش في المتصفح (٧٢ عملية في ١٠ تصنيفات على الصورة نفسها + تصدير PNG)، مكتبة Overlays و Spaces، ترندات وإلهام، صورة ← برومبت، صور الأوائل، فاتورة عميل، الثمنيل. كلها في الطريق، ومش هتظهر هنا كأداة شغالة غير لما تكون بتنفّذ فعلًا.</div>
+ </div>
+</section>
+
+<section id="design">
+ <h2>صمّم الآن<span class="n">اختار القسم والمقاس ← بريف بالمواصفات + خطوات فوتوبيا</span></h2>
+ <p class="lead">البريف بيطلع من قواعد دستور ١: الهامش، الشبكة، سكيل الخط، تباعد الأسطر، طول السطر. الأرقام بالمقاس اللي هتشتغل عليه، مش نسب.</p>
+ <div class="card">
+  <span class="lbl">القسم</span>
+  <div class="chips" id="dCats"></div>
+  <span class="lbl">المقاس</span>
+  <div class="chips" id="dSizes"></div>
+  <span class="lbl">وضع التايبوجرافي</span>
+  <select id="dMode"></select>
+  <span class="lbl">دقة التصدير (لتحويل المقاس لنقط)</span>
+  <select id="dPpi"><option value="72">72 ppi — شاشة</option><option value="150">150 ppi</option><option value="300" selected>300 ppi — طبع</option></select>
+ </div>
+ <div id="dOut"></div>
+</section>
+
+<section id="text">
+ <h2>إضافة كتابة<span class="n">قوالب نص عربي بمقاساتها وتباعدها حسب الخط</span></h2>
+ <p class="lead">اختار الخط وحجم النص الأساسي، وهتلاقي كل بلوك بمقاسه وتباعده وأقصى طول سطر. زرار النسخ بينسخ المقاسات أو النص.</p>
+ <div class="card">
+  <span class="lbl">الخط</span>
+  <div class="chips" id="tFonts"></div>
+  <span class="lbl">حجم النص الأساسي (بكسل)</span>
+  <input id="tBase" type="number" min="10" max="120" value="32" inputmode="numeric">
+ </div>
+ <div id="tOut"></div>
+ <div class="card">
+  <span class="lbl">قواعد العربي اللي بتتحاسب عليها</span>
+  <div id="tRules"></div>
+ </div>
+</section>
+<section id="prompt">
+ <h2>بروبتاتي<span class="n">بنّاء برومبت + حفظ في المتصفح + تصدير واستيراد</span></h2>
+ <p class="lead">البنود السبعة اللي بتفرق في صورة الشخص: الوضعية، المسافة، المكان في الكادر، زاوية الجسم، اتجاه النظر، الإضاءة، الخلفية — وبعدهم الإخراج.</p>
+ <div class="card">
+  <span class="lbl">نوع التصميم</span><select id="pType"></select>
+  <span class="lbl">الشخص / الموضوع</span><select id="pPerson"></select>
+  <span class="lbl">الوضعية</span><select id="pPose"></select>
+  <span class="lbl">المكان في الكادر</span><select id="pWhere"></select>
+  <span class="lbl">زاوية الجسم</span><select id="pAngle"></select>
+  <span class="lbl">اتجاه النظر</span><select id="pGaze"></select>
+  <span class="lbl">الإضاءة</span><select id="pLight"></select>
+  <span class="lbl">الخلفية</span><select id="pBg"></select>
+  <span class="lbl">الألوان</span><select id="pColors"></select>
+  <span class="lbl">الكادر</span><select id="pFrame"></select>
+  <span class="lbl">المزاج</span><select id="pMood"></select>
+  <span class="lbl">المقاس</span><select id="pRatio"></select>
+  <button class="btn" id="pGen" type="button">ولّد البرومبت</button>
+ </div>
+ <div class="card">
+  <span class="lbl">البرومبت</span>
+  <textarea id="pOut" dir="ltr" readonly style="min-height:180px;font-size:12.5px;text-align:left"></textarea>
+  <button class="btn ghost" id="pCopy" type="button">انسخ البرومبت</button>
+  <span class="lbl">اسم الحفظ</span>
+  <input id="pName" placeholder="مثال: صورة مدرس — سينمائي">
+  <button class="btn ghost" id="pSave" type="button">احفظ في المتصفح</button>
+ </div>
+ <div class="card">
+  <span class="lbl">المحفوظ</span>
+  <div id="pList"></div>
+  <button class="btn ghost" id="pExport" type="button">صدّر المحفوظ (ملف JSON)</button>
+  <span class="lbl">استيراد ملف</span>
+  <input id="pImport" type="file" accept="application/json,.json">
+  <div class="note">التصدير بينزّل ملف على جهازك. الاستيراد بيقرا نفس الملف ويرجّع البروبتات.</div>
+ </div>
+</section>
+
+<section id="measure">
+ <h2>القياس<span class="n">حاسبة التباين + الشبكة والهوامش</span></h2>
+ <p class="lead">نفس أرقام دستور ١: ٤.٥:١ للنص العادي و٣:١ للكبير، هامش ٥–٨٪، ١٢ عمود، الجوتر ضعف وحدة المسافة.</p>
+ <div class="card">
+  <span class="lbl">حاسبة التباين</span>
+  <div class="chips" style="align-items:center">
+   <label class="chip" style="display:flex;align-items:center;gap:7px">النص <input id="cFg" type="color" value="#FDFEFE" style="width:34px;height:26px;padding:0;border:0;background:none;margin:0"></label>
+   <label class="chip" style="display:flex;align-items:center;gap:7px">الخلفية <input id="cBg" type="color" value="#3B0111" style="width:34px;height:26px;padding:0;border:0;background:none;margin:0"></label>
+  </div>
+  <input id="cFgHex" value="#FDFEFE" dir="ltr" style="text-align:left">
+  <input id="cBgHex" value="#3B0111" dir="ltr" style="text-align:left">
+  <div id="cOut"></div>
+  <div class="preview" id="cPrev" style="text-align:center">معاينة النص على الخلفية</div>
+ </div>
+ <div class="card">
+  <span class="lbl">الشبكة</span>
+  <div class="chips"><input id="gW" type="number" value="1080" inputmode="numeric" style="width:48%;margin:0" placeholder="العرض"><input id="gH" type="number" value="1350" inputmode="numeric" style="width:48%;margin:0" placeholder="الارتفاع"></div>
+  <div class="chips"><select id="gCol" style="width:48%;margin:0"><option value="12" selected>١٢ عمود</option><option value="8">٨ أعمدة</option><option value="6">٦ أعمدة</option><option value="4">٤ أعمدة</option></select><input id="gM" type="number" value="6" inputmode="decimal" style="width:48%;margin:0" placeholder="هامش ٪"></div>
+  <input id="gG" type="number" value="16" inputmode="numeric" placeholder="الجوتر (بكسل)">
+  <div id="gOut"></div>
+  <div class="gridbox" id="gPrev" style="height:150px"></div>
+ </div>
+</section>
+
+<section id="price">
+ <h2>سعّر شغلك<span class="n">حاسبة تكلفة وباقات + عرض سعر يتطبع</span></h2>
+ <p class="lead">احسب بالساعات والبنود، وبعدين اطلع عرض سعر جاهز للطبع أو الحفظ PDF من المتصفح.</p>
+ <div class="card">
+  <span class="lbl">الحاسبة</span>
+  <div class="chips"><input id="wHours" type="number" value="8" inputmode="decimal" style="width:48%;margin:0" placeholder="ساعات"><input id="wRate" type="number" value="150" inputmode="decimal" style="width:48%;margin:0" placeholder="سعر الساعة"></div>
+  <span class="lbl">بنود إضافية</span>
+  <div id="wExtras"></div>
+  <button class="btn ghost" id="wAdd" type="button">+ بند</button>
+  <div class="chips" style="margin-top:10px"><input id="wDisc" type="number" value="0" inputmode="decimal" style="width:48%;margin:0" placeholder="خصم ٪"><input id="wTax" type="number" value="0" inputmode="decimal" style="width:48%;margin:0" placeholder="ضريبة ٪"></div>
+  <div id="wOut"></div>
+ </div>
+ <div class="card">
+  <span class="lbl">باقات</span>
+  <div id="wPacks"></div>
+ </div>
+ <div class="card">
+  <span class="lbl">عرض السعر</span>
+  <input id="qProject" placeholder="اسم المشروع">
+  <input id="qClient" placeholder="اسم العميل">
+  <input id="qNotes" placeholder="ملاحظات (اختياري)">
+  <div id="qSheet"></div>
+  <div class="chips" style="margin-top:10px">
+   <button class="btn mini" id="qPrint" type="button">اطبع / احفظ PDF</button>
+   <button class="btn mini ghost" id="qCopy" type="button">انسخ النص</button>
+  </div>
+  <div class="note">الطبع بيفتح نافذة الطباعة في المتصفح — اختار «حفظ كـ PDF» من نفس النافذة. الفاتورة الضريبية الرسمية محتاجة بيانات تسجيل، ودي في المرحلة ٢.</div>
+ </div>
+</section>
+
+<footer style="text-align:center;font-size:10.5px;color:var(--m);padding:16px 0 4px">
+ دستور ٢ · المرحلة ١ · كل الأرقام مربوطة بدستور ١<br>
+ <button class="btn ghost mini" id="wipe" type="button" style="margin-top:8px">امسح بيانات المتصفح</button>
+</footer>
+</div>
+<nav><div class="nav">
+ <button data-t="home" class="on"><b>◈</b>الرئيسية</button>
+ <button data-t="design"><b>▤</b>صمّم</button>
+ <button data-t="text"><b>✎</b>كتابة</button>
+ <button data-t="prompt"><b>✦</b>بروبت</button>
+ <button data-t="measure"><b>⌗</b>قياس</button>
+ <button data-t="price"><b>₤</b>سعر</button>
+</div></nav>
+<div id="toast">تم النسخ</div>
+<div id="printArea"></div>
+<script>
+"use strict";
+/* ===== أدوات صغيرة ===== */
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var D1="https://7oda569.github.io/alpha-code/#lib";
+var S={
+ get:function(k,d){try{var v=localStorage.getItem("d2."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem("d2."+k,JSON.stringify(v))}catch(e){}},
+ del:function(k){try{localStorage.removeItem("d2."+k)}catch(e){}}
+};
+function fmt(n){n=Math.round(n*100)/100;return n.toLocaleString("en-US")}
+function px(n){return fmt(n)+"px"}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("on")},1600)}
+function copyText(t){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("تم النسخ")},function(){fallbackCopy(t)})}
+ else fallbackCopy(t);
+}
+function fallbackCopy(t){
+ var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("تم النسخ")}catch(e){toast("النسخ مش متاح — علّم النص بإيدك")}
+ document.body.removeChild(ta);
+}
+function ruleChip(n,t){return '<a class="rule" href="'+D1+'" target="_blank" rel="noopener"><b>قاعدة '+n+'</b> '+esc(t)+' ↗</a>'}
+function rt(n){return (typeof RULETEXT!=="undefined"&&RULETEXT[n])||""}
+
+/* ===== أوضاع التايبوجرافي (أرقام دستور ١) ===== */
+var MODES={
+ editorial:{n:"تحريري",head:1.80,sub:1.32,lh:[1.12,1.32,1.80],margin:7,chars:[50,80],w:[900,700,400],font:"Amiri للعنوان + Cairo للنص",note:"مقالات وصفحات نص طويلة"},
+ swiss:{n:"سويسري",head:2.40,sub:1.18,lh:[1.05,1.15,1.55],margin:6,chars:[30,55],w:[900,700,400],font:"Cairo بأوزان مختلفة",note:"بوسترات تايبوجرافي وأغلفة"},
+ luxury:{n:"فخم",head:2.00,sub:1.45,lh:[1.25,1.50,1.85],margin:9,chars:[40,65],w:[700,400,300],font:"Amiri أو Abril للعنوان + Almarai",note:"هوية ودعوات وبراندات"},
+ sport:{n:"رياضي",head:2.20,sub:1.40,lh:[1.05,1.20,1.60],margin:5,chars:[30,55],w:[900,800,600],font:"Cairo 900 + 600",note:"ماتشات ونتائج وثمنيلات"},
+ quote:{n:"اقتباس",head:1.90,sub:1.25,lh:[1.35,1.50,1.90],margin:10,chars:[30,50],w:[700,400,400],font:"Amiri للاقتباس + Cairo للمصدر",note:"بوسترات اقتباس وآيات"},
+ minimal:{n:"مينيمال",head:1.60,sub:1.20,lh:[1.20,1.40,1.80],margin:10,chars:[45,70],w:[700,400,300],font:"Cairo 700 + 400",note:"براند وواجهات وبوستات هادية"}
+};
+
+/* ===== الأقسام ===== */
+var CATS=[
+ {k:"teach",n:"مدرس — عادي",mode:"editorial",f:0.028,sizes:["2000×2500","1080×1350","1080×1080"],
+  photo:"صورة شخصية واضحة بخلفية هادية، الوش في الثلث العلوي، والنص في المساحة الفاضية تحته",
+  brief:["العنوان بيقول النتيجة للطالب، والمساند بيقول إزاي، والتفاصيل في سطر واحد تحت.","صورة واحدة + عنوان + مساند + سطر تفاصيل: مفيش عنصر خامس.","خلفية الصورة تتغمّق شوية عشان العنوان الأبيض يتقري فوقها.","لو فيه سعر أو موعد، يبقى في بادج واحد بلون الذهبي بس."],
+  rules:[5,24,53,68,76]},
+ {k:"teach-sur",n:"مدرس — سريالي",mode:"swiss",f:0.030,sizes:["2000×2500","1080×1350","1080×1920"],
+  photo:"صورة بفكرة غير متوقعة (مقاس ضخم، تكرار، ظل مستحيل)، والعنوان هو البطل",
+  brief:["فكرة واحدة غريبة في الكادر، والباقي هادي عشان الغرابة تبان.","العنوان ضخم ومقصوص من الحافة، والنص كتلة واحدة.","لونين بس + خلفية واحدة، ومفيش تدرّجات.","الغرابة في الصورة مش في الخطوط: خطين بالكتير."],
+  rules:[5,7,24,50,62]},
+ {k:"teach-cine",n:"مدرس — سينمائي",mode:"luxury",f:0.028,sizes:["2000×2500","1080×1920","1080×1350"],
+  photo:"إضاءة جانبية واحدة، خلفية غامقة، ريم لايت على الكتف، وتفاصيل الوش محفوظة",
+  brief:["خلفية غامقة + ضوء واحد = إحساس فيلم. ممنوع فلير من غير مصدر ضوء.","النص أوف وايت مش أبيض ناصع، والذهبي لمسة واحدة بس.","سيب مساحة فاضية فوق أو تحت للعنوان — السينما بتتنفس.","تباين النص على الصورة لازم ٤.٥:١ على الأقل، وإلا حط طبقة تغميق ٣٠–٤٠٪."],
+  rules:[24,53,61,65,67]},
+ {k:"teach-char",n:"مدرس — شخصيات",mode:"editorial",f:0.026,sizes:["2000×2500","1080×1350","1080×1080"],
+  photo:"الشخصية في نص الكادر، والاسم تحتها مباشرة، وخلفية فيها عنصر بسيط بيقول المجال",
+  brief:["اسم الشخصية أكبر حاجة في التصميم، وبعدها التخصص، وبعدها سطر واحد.","دايرة أو قوس حوالين الوش بيعمل بؤرة ببلاش.","النص يدخل جوه الصورة ويخرج من الكادر، مش يقف على الحافة.","خلفية الشخصية بلون واحد من الهوية عشان الاسم يتقري."],
+  rules:[5,26,63,64,53]},
+ {k:"cover",n:"أغلفة",mode:"swiss",f:0.028,sizes:["1080×1350","1080×1080","1600×2560"],
+  photo:"صورة واحدة قوية أو تايبوجرافي صافي، ومفيش زحمة",
+  brief:["الغلاف بيتقري في ١٠٠×١٠٠ بكسل: جرّب الاختبار قبل التسليم.","العنوان في مستوى واحد، والمؤلف أصغر بكتير — قفزة واضحة مش تدريج.","حافة واحدة لكل البلوك، ومحاذاة يمين في العربي.","كسر واحد منظم في الشبكة يكفي؛ أكتر من كده فوضى."],
+  rules:[5,25,37,8,23]},
+ {k:"product",n:"منتجات",mode:"minimal",f:0.026,sizes:["1080×1080","1080×1350","2000×2000"],
+  photo:"المنتج على خلفية مسطحة، ظل ناعم واحد، وزاوية واحدة ثابتة",
+  brief:["المنتج هو البطل: ٦٠–٧٠٪ من الكادر، والباقي مساحة فاضية.","اسم المنتج + سطر واحد + سعر. مفيش وصف طويل.","خلفية محايدة (أوف وايت أو رمادي دافئ) وسيب لون واحد للتمييز.","ظل ناعم تحت المنتج بيثبّته — من غيره بيبقى ملزوق."],
+  rules:[50,54,24,37,53]},
+ {k:"cosmetic",n:"كوزماتيكس",mode:"luxury",f:0.026,sizes:["1080×1350","1080×1920","1080×1080"],
+  photo:"ماكرو للعبوة أو تكستشر المنتج، إضاءة ناعمة، ولمعة واحدة على الحرف",
+  brief:["خلفية فخمة (نبيتي، بيج، أو أسود مطفي) ولمعة واحدة بس على العبوة.","الاسم بحجم كبير وتباعد أسطر مريح، والمكونات في سطر صغير تحته.","الذهبي للاسم أو للإطار، مش للتلاتة.","التكستشر أهم من الزخرفة: ماكرو نضيف beats أي أشكال."],
+  rules:[50,53,40,24,12]}
+];
+
+/* ===== الخطوط وتباعدها ===== */
+var FONTS=[
+ {k:"Cairo",n:"Cairo",lh:1.80,use:"النص والواجهات — الأكثر أمانًا"},
+ {k:"Tajawal",n:"Tajawal",lh:1.75,use:"نص بديل نضيف"},
+ {k:"Almarai",n:"Almarai",lh:1.75,use:"فقرات وأوزان ناعمة"},
+ {k:"Noto Kufi Arabic",n:"Noto Kufi",lh:1.80,use:"كوفي حديث للعناوين"},
+ {k:"Reem Kufi",n:"Reem Kufi",lh:1.85,use:"كوفي هندسي للعناوين"},
+ {k:"Amiri",n:"Amiri",lh:1.90,use:"عناوين كبيرة بس"},
+ {k:"Aref Ruqaa",n:"Aref Ruqaa",lh:2.00,use:"ديسبلاي للاقتباس"}
+];
+var BLOCKS=[
+ {k:"title",n:"عنوان",ratio:1.90,w:900,lh:"tight",sample:"كورس الجرافيك — الدفعة الرابعة"},
+ {k:"sub",n:"مساند",ratio:1.35,w:700,lh:"mid",sample:"من الصفر لحد شغل احترافي في ٦ أسابيع"},
+ {k:"body",n:"نص",ratio:1,w:400,lh:"font",sample:"محاضرات مسجلة + تطبيق أسبوعي + مراجعة على شغلك نفسه"},
+ {k:"det",n:"تفاصيل",ratio:0.78,w:400,lh:"font",sample:"السبت ٤ يناير · ٧ م · أونلاين"},
+ {k:"quote",n:"اقتباس",ratio:1.60,w:700,lh:1.45,sample:"«التصميم مش زخرفة. التصميم قرار.»"}
+];
+
+/* ===== بنود البرومبت ===== */
+var POPTS={
+ pType:[["poster","بوستر سوشيال"],["thumb","ثمنيل يوتيوب"],["cover","غلاف كتاب"],["product","صورة منتج"],["portrait","بورتريه شخصي"],["banner","بانر إعلاني"]],
+ pPerson:[["young arab male teacher","مدرس شاب عربي"],["arab female teacher with hijab","مدرسة عربية بمحجبة"],["arab male doctor in white coat","دكتور عربي بالبالطو"],["arab female doctor","دكتورة عربية"],["arab university student","طالب جامعي"],["arab child student","طفل طالب"],["product bottle on plain ground","منتج — عبوة على أرضية مسطحة"],["cosmetic jar macro","منتج — عبوة كوزماتيكس ماكرو"],["none, abstract shapes only","بدون شخص — أشكال"],["group of three students","مجموعة تلات طلبة"]],
+ pPose:[["standing confidently, arms relaxed","واقف بثقة"],["sitting at a desk, leaning slightly forward","قاعد على مكتب"],["explaining with one hand raised","بيشرح بإيده"],["writing in a notebook","بيكتب"],["walking toward camera","ماشي ناحية الكاميرا"],["looking over the shoulder","بيبص من فوق كتفه"]],
+ pWhere:[["on the right third of the frame","يمين الكادر"],["on the left third of the frame","شمال الكادر"],["centered","في النص"],["on the right, large empty space on the left","يمين بمساحة فاضية شمال"]],
+ pAngle:[["three-quarter angle","تلات أرباع"],["side profile","جانبي"],["facing camera straight","مواجه للكاميرا"]],
+ pGaze:[["looking straight into the lens","بيبص للكاميرا"],["looking away from camera","بيبص بعيد"],["looking slightly down","بيبص لتحت"]],
+ pLight:[["single soft key light from the side, deep shadows","إضاءة جانبية واحدة"],["studio softbox, clean and even","استوديو ناعم"],["golden hour warm backlight","غروب دافئ من ورا"],["rim light separating subject from background","ريم لايت"],["cinematic teal and warm practical lights","سينمائي أزرق ودافئ"],["natural window light","نور شباك طبيعي"]],
+ pBg:[["plain deep burgundy studio backdrop","خلفية نبيتي مسطحة"],["warm beige textured wall","حيطة بيج بخامة"],["university campus blurred","جامعة مموّهة"],["dark moody gradient","تدرّج غامق"],["flat light grey seamless","رمادي فاتح مسطح"],["bookshelf and desk blurred","مكتبة ومكتب مموّه"]],
+ pColors:[["burgundy, gold and off-white","نبيتي وذهبي وأوف وايت"],["deep burgundy with warm neutrals","نبيتي مع محايد دافئ"],["warm beige and olive","بيج وزيتي"],["cool grey and soft blue","رمادي وأزرق هادي"],["monochrome with one accent","مونوكروم بلمسة واحدة"]],
+ pFrame:[["wide shot, lots of negative space","واسع بمساحة كبيرة"],["medium shot from waist up","متوسط من الوسط"],["close-up portrait","كلوز أب"],["product macro","ماكرو للمنتج"]],
+ pMood:[["calm and trustworthy","هادي وموثوق"],["confident and energetic","واثق ومتحمس"],["dramatic and premium","درامي وفخم"],["friendly and approachable","ودود وقريب"]],
+ pRatio:[["4:5 portrait","4:5 طولي"],["1:1 square","1:1 مربع"],["9:16 story","9:16 ستوري"],["16:9 wide","16:9 عريض"]]
+};
+
+/* ===== التبويبات ===== */
+var TABS=["home","design","text","prompt","measure","price"];
+function showTab(t){
+ if(TABS.indexOf(t)<0)t="home";
+ $$("section").forEach(function(s){s.classList.toggle("on",s.id===t)});
+ $$(".nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
+ window.scrollTo(0,0);
+ if(t==="measure"&&typeof renderGrid==="function")renderGrid();
+ if(t==="price"&&typeof renderPrice==="function")renderPrice();
+ if(history.replaceState)history.replaceState(null,"","#"+t);else location.hash=t;
+}
+$$(".nav button").forEach(function(b){b.onclick=function(){showTab(b.dataset.t)}});
+window.addEventListener("hashchange",function(){showTab((location.hash||"").replace("#",""))});
+
+/* ===== الرئيسية ===== */
+var HOME=[
+ {t:"design",i:"▤",n:"صمّم الآن",d:"قسم + مقاس ← بريف كامل بالمواصفات وخطوات فوتوبيا"},
+ {t:"text",i:"✎",n:"إضافة كتابة",d:"قوالب نص عربي بمقاسها وتباعدها حسب الخط + نسخ"},
+ {t:"prompt",i:"✦",n:"بروبتاتي",d:"بنّاء برومبت بسبعة بنود، وحفظ وتصدير واستيراد"},
+ {t:"measure",i:"⌗",n:"القياس",d:"حاسبة تباين WCAG + شبكة ١٢ عمود وهوامش ومركز رؤية"},
+ {t:"price",i:"₤",n:"سعّر شغلك",d:"ساعات وبنود وخصم وضريبة + باقات + عرض سعر يتطبع"}
+];
+$("#homeCards").innerHTML=HOME.map(function(h){
+ return '<div class="card tap" data-go="'+h.t+'"><span class="lbl" style="font-size:14px">'+h.i+' '+esc(h.n)+'</span><div class="note" style="margin:0">'+esc(h.d)+'</div></div>';
+}).join("");
+$$("#homeCards [data-go]").forEach(function(c){c.onclick=function(){showTab(c.dataset.go)}});
+
+/* ===== صمّم الآن ===== */
+var dState=S.get("design",{cat:"teach",size:"2000×2500",mode:"editorial",ppi:300});
+function dCat(){var c=CATS.filter(function(x){return x.k===dState.cat})[0];return c||CATS[0]}
+function renderDesignChips(){
+ $("#dCats").innerHTML=CATS.map(function(c){return '<button class="chip'+(c.k===dState.cat?" on":"")+'" type="button" data-cat="'+c.k+'">'+esc(c.n)+'</button>'}).join("");
+ var cat=dCat();
+ if(cat.sizes.indexOf(dState.size)<0)dState.size=cat.sizes[0];
+ $("#dSizes").innerHTML=cat.sizes.map(function(s){return '<button class="chip'+(s===dState.size?" on":"")+'" type="button" data-size="'+esc(s)+'">'+esc(s)+'</button>'}).join("");
+ $("#dMode").innerHTML=Object.keys(MODES).map(function(k){return '<option value="'+k+'"'+(k===dState.mode?" selected":"")+'>'+MODES[k].n+' — '+MODES[k].note+'</option>'}).join("");
+ $("#dPpi").value=String(dState.ppi);
+ $$("#dCats [data-cat]").forEach(function(b){b.onclick=function(){dState.cat=b.dataset.cat;dState.mode=dCat().mode;S.set("design",dState);renderDesignChips();designCompute()}});
+ $$("#dSizes [data-size]").forEach(function(b){b.onclick=function(){dState.size=b.dataset.size;S.set("design",dState);renderDesignChips();designCompute()}});
+}
+$("#dMode").onchange=function(){dState.mode=this.value;S.set("design",dState);designCompute()};
+$("#dPpi").onchange=function(){dState.ppi=+this.value;S.set("design",dState);designCompute()};
+function specOf(){
+ var cat=dCat(),m=MODES[dState.mode]||MODES.editorial;
+ var wh=dState.size.split("×"),W=+wh[0],H=+wh[1];
+ var body=Math.max(15,Math.min(120,Math.round(Math.min(W,H)*cat.f)));
+ var title=Math.round(body*m.head),sub=Math.round(body*m.sub),det=Math.round(body*0.78),small=Math.round(body*0.6);
+ var margin=Math.round(W*m.margin/100),g=16,cols=12,active=W-2*margin;
+ var col=Math.round((active-g*(cols-1))/cols);
+ var bodyLH=Math.max(m.lh[2],1.80);
+ return {cat:cat,m:m,W:W,H:H,body:body,title:title,sub:sub,det:det,small:small,margin:margin,g:g,cols:cols,active:active,col:col,
+  titleLH:m.lh[0],subLH:m.lh[1],bodyLH:bodyLH,lhRaised:m.lh[2]<1.80,chars:m.chars,ppi:dState.ppi};
+}
+function designCompute(){
+ var s=specOf(),m=s.m;
+ var pt=function(v){return Math.round(v/s.ppi*72*10)/10};
+ var sc=Math.min(1,52/s.title);
+ var html="";
+ html+='<div class="card"><span class="lbl">المقاس والشبكة</span>'+
+  '<div class="spec"><span>المقاس</span><b>'+s.W+'×'+s.H+'</b></div>'+
+  '<div class="spec"><span>الهامش من الأربع جهات</span><b>'+px(s.margin)+' · '+m.margin+'٪</b></div>'+
+  '<div class="spec"><span>المساحة النشطة</span><b>'+px(s.active)+'×'+px(s.H-2*s.margin)+'</b></div>'+
+  '<div class="spec"><span>١٢ عمود × عرض العمود</span><b>'+s.cols+' × '+px(s.col)+'</b></div>'+
+  '<div class="spec"><span>الجوتر</span><b>'+px(s.g)+'</b></div>'+
+  '<div class="spec"><span>مركز الرؤية (أعلى ٥٪)</span><b>'+Math.round(s.W/2)+' , '+Math.round(s.H*0.45)+'</b></div>'+
+  '<div class="spec"><span>تقاطعات التلت</span><b>'+Math.round(s.W/3)+','+Math.round(s.H/3)+' و '+Math.round(s.W*2/3)+','+Math.round(s.H*2/3)+'</b></div>'+
+  '<div class="note">الهامش '+m.margin+'٪ جوه نطاق ٥–٨٪ (قاعدة ٢٤). الجوتر ١٦px = ضعف وحدة المسافة ٨.</div></div>';
+ html+='<div class="card"><span class="lbl">سكيل الخط — '+esc(m.n)+'</span>'+
+  '<div class="spec"><span>العنوان</span><b>'+px(s.title)+' · وزن '+m.w[0]+' · تباعد '+s.titleLH+'</b></div>'+
+  '<div class="spec"><span>المساند</span><b>'+px(s.sub)+' · وزن '+m.w[1]+' · تباعد '+s.subLH+'</b></div>'+
+  '<div class="spec"><span>النص</span><b>'+px(s.body)+' · وزن '+m.w[2]+' · تباعد '+s.bodyLH+'</b></div>'+
+  '<div class="spec"><span>التفاصيل</span><b>'+px(s.det)+' · وزن 400</b></div>'+
+  '<div class="spec"><span>بالنقط عند '+s.ppi+'ppi</span><b>'+pt(s.title)+' / '+pt(s.sub)+' / '+pt(s.body)+' نقطة</b></div>'+
+  '<div class="spec"><span>طول السطر المستهدف</span><b>'+s.chars[0]+'–'+s.chars[1]+' حرف</b></div>'+
+  '<div class="spec"><span>مسافة الحروف</span><b>0 (عربي)</b></div>'+
+  '<div class="note">الخط: '+esc(m.font)+'. النص الأساسي جوه ١٥–٢٥px لو التصميم بيتشاف على الشاشة بمقاسه الأصلي (قاعدة ٢)؛ هنا التصميم '+s.W+'px عرض فالمقاس مكبّر بالنسبة.'+(s.lhRaised?' التباعد اترفع لـ ١.٨٠ لأن العربي بيطلب ١.٨ على الأقل (قاعدة ١٠).':'')+'</div>'+
+  '<div class="preview" style="line-height:1"><div style="font-family:'+(m.font.indexOf("Amiri")===0?"Amiri":"Cairo")+';font-weight:'+m.w[0]+';color:var(--gold);line-height:'+s.titleLH+';font-size:'+Math.round(s.title*sc)+'px">عنوان التصميم</div>'+
+  '<div style="font-family:Cairo;font-weight:'+m.w[1]+';color:var(--gold2);line-height:'+s.subLH+';font-size:'+Math.round(s.sub*sc)+'px;margin-top:6px">المساند بيقول إزاي</div>'+
+  '<div style="font-family:Cairo;color:#F3E7D8;line-height:'+s.bodyLH+';font-size:'+Math.round(s.body*sc)+'px;margin-top:6px">النص الأساسي بتباعد '+s.bodyLH+' وطول سطر '+s.chars[0]+'–'+s.chars[1]+' حرف.</div>'+
+  '<div class="note" style="margin-top:6px">معاينة مصغّرة بالنسب — عشان تشوف الفرق بين المستويات قبل ما تفتح البرنامج.</div></div></div>';
+ html+='<div class="card"><span class="lbl">التركيب والصورة</span>'+s.cat.brief.map(function(b){return '<div class="spec" style="display:block"><span>• '+esc(b)+'</span></div>'}).join("")+
+  '<div class="note"><b style="color:var(--gold2)">الصورة:</b> '+esc(s.cat.photo)+'</div></div>';
+ var steps=[
+  'افتح فوتوبيا ← ملف جديد: '+s.W+'×'+s.H+' بكسل، دقة '+s.ppi+'، الخلفية #3B0111 أو شفافة.',
+  'شغّل المساطر (View ← Rulers أو Ctrl+R) واسحب دليل من كل جهة على '+px(s.margin)+'، أو View ← Guides ← New Guide.',
+  'لو محتاج الشبكة: '+s.cols+' عمود عرض '+px(s.col)+' وجوتر '+px(s.g)+' جوه مساحة '+px(s.active)+'.',
+  'حط الصورة: '+esc(s.cat.photo)+'. ولو النص هيتكتب فوقها، غمّقها ٣٠–٤٠٪ بطبقة لون أو Multiply.',
+  'العنوان: '+esc(m.font)+'، وزن '+m.w[0]+'، حجم '+px(s.title)+'، تباعد أسطر '+s.titleLH+'، مسافة حروف 0، محاذاة يمين.',
+  'المساند: '+px(s.sub)+' وزن '+m.w[1]+' تباعد '+s.subLH+'. التفاصيل: '+px(s.det)+' وزن 400.',
+  'النص الطويل: تباعد أسطر '+s.bodyLH+' على الأقل، وعرض السطر بين '+s.chars[0]+' و'+s.chars[1]+' حرف.',
+  'لو العنوان قصير ومحتاج تمديد: Paragraph ← Insert Kashidas بدل زيادة مسافة الحروف (قاعدة ٧٠).',
+  'قبل التصدير: اختبار ١٠٠×١٠٠ بكسل (قاعدة ٣٧) + تباين ٤.٥:١ (قاعدة ٥٣).',
+  'صدّر PNG من File ← Export As ← PNG بنفس المقاس. للطبع CMYK مش متاح في المتصفح — الخطوات في قاعدة ٣٩.'
+ ];
+ html+='<div class="card"><span class="lbl">خطوات فوتوبيا</span><ol class="steps">'+steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ol></div>';
+ html+='<div class="card"><span class="lbl">قواعد مربوطة</span>'+s.cat.rules.map(function(n){return ruleChip(n,rt(n))}).join("")+'</div>';
+ html+='<button class="btn" id="dCopy" type="button">انسخ البريف كله</button>';
+ $("#dOut").innerHTML=html;
+ $("#dCopy").onclick=function(){
+  var t="بريف دستور ٢ — "+s.cat.n+" · "+dState.size+"\nالهامش: "+px(s.margin)+" ("+m.margin+"٪) · المساحة النشطة "+px(s.active)+"\nالشبكة: "+s.cols+" عمود × "+px(s.col)+" · جوتر "+px(s.g)+"\nالعنوان: "+px(s.title)+" وزن "+m.w[0]+" تباعد "+s.titleLH+"\nالمساند: "+px(s.sub)+" وزن "+m.w[1]+" تباعد "+s.subLH+"\nالنص: "+px(s.body)+" تباعد "+s.bodyLH+" · طول سطر "+s.chars[0]+"-"+s.chars[1]+" حرف\nالتفاصيل: "+px(s.det)+"\nالخط: "+m.font+"\n\nخطوات فوتوبيا:\n"+steps.map(function(x,i){return (i+1)+". "+x}).join("\n");
+  copyText(t);
+ };
+}
+renderDesignChips();designCompute();
+
+/* ===== إضافة كتابة ===== */
+var tState=S.get("text",{font:"Cairo",base:32,samples:{}});
+function renderText(){
+ $("#tFonts").innerHTML=FONTS.map(function(f){return '<button class="chip'+(f.k===tState.font?" on":"")+'" type="button" data-f="'+f.k+'">'+esc(f.n)+'</button>'}).join("");
+ $("#tBase").value=tState.base;
+ $$("#tFonts [data-f]").forEach(function(b){b.onclick=function(){tState.font=b.dataset.f;S.set("text",tState);renderText()}});
+ var f=FONTS.filter(function(x){return x.k===tState.font})[0]||FONTS[0];
+ var base=Math.max(10,Math.min(120,+tState.base||32));
+ var html="";
+ BLOCKS.forEach(function(b){
+  var size=Math.round(base*b.ratio);
+  var lh=b.lh==="tight"?1.15:(b.lh==="mid"?1.30:(b.lh==="font"?f.lh:b.lh));
+  var maxChars=b.k==="title"?"20–30":(b.k==="sub"?"30–45":(b.k==="body"?"45–90":(b.k==="det"?"40–60":"30–50")));
+  var sample=(tState.samples&&tState.samples[b.k])||b.sample;
+  var spec=b.n+" · "+f.n+" "+b.w+" · "+px(size)+" · تباعد "+lh+" · مسافة حروف 0 · طول السطر "+maxChars+" حرف";
+  html+='<div class="card"><span class="lbl">'+esc(b.n)+'</span>'+
+   '<div class="preview" style="margin-top:0"><div data-prev="'+b.k+'" style="font-family:\''+f.k+'\',Cairo,sans-serif;font-weight:'+b.w+';font-size:'+Math.round(size*Math.min(1,44/size))+'px;line-height:'+lh+';color:'+(b.k==="title"?"var(--gold)":(b.k==="sub"?"var(--gold2)":"#F3E7D8"))+'">'+esc(sample)+'</div></div>'+
+   '<input data-sample="'+b.k+'" value="'+esc(sample)+'" style="margin-top:9px">'+
+   '<div class="spec"><span>المقاسات</span><b>'+px(size)+' · تباعد '+lh+'</b></div>'+
+   '<div class="chips" style="margin-top:8px"><button class="btn mini ghost" type="button" data-copyspec="'+esc(spec)+'">انسخ المقاسات</button><button class="btn mini ghost" type="button" data-copykey="'+b.k+'">انسخ النص</button></div>'+
+   ((f.k==="Amiri"&&(b.k==="body"||b.k==="det"))?'<div class="warn">Amiri للعناوين بس: بيخفي الميم في «كما» و«لما» (قاعدة ١٢). للنص استخدم Cairo أو Tajawal.</div>':"")+
+   '</div>';
+ });
+ html+='<div class="card"><span class="lbl">ملخص لكل الخطوط على حجم '+base+'px</span><div class="spec" style="display:block"><span>'+FONTS.map(function(x){return x.n+" تباعد "+x.lh}).join(" · ")+'</span></div><div class="note">التباعد المقاس لـ Cairo وNoto Kufi هو ١.٨ من ملف الخط (قاعدة ١٠)؛ الباقي بداية مقترحة — اختبرها بعينك على شغلك.</div></div>';
+ $("#tOut").innerHTML=html;
+ $$("#tOut [data-sample]").forEach(function(inp){inp.oninput=function(){
+  tState.samples=tState.samples||{};tState.samples[inp.dataset.sample]=inp.value;S.set("text",tState);
+  var pv2=$('#tOut [data-prev="'+inp.dataset.sample+'"]');if(pv2)pv2.textContent=inp.value;
+ }});
+ $$("#tOut [data-copyspec]").forEach(function(b){b.onclick=function(){copyText(b.dataset.copyspec)}});
+ $$("#tOut [data-copykey]").forEach(function(b){b.onclick=function(){var i2=$('#tOut [data-sample="'+b.dataset.copykey+'"]');copyText(i2?i2.value:"")}});
+}
+$("#tBase").oninput=function(){tState.base=+this.value||32;S.set("text",tState);renderText()};
+$("#tRules").innerHTML=[ruleChip(5,"العنوان ١٨٠–٢٠٠٪ والمساند ١٣٠–١٥٠٪"),ruleChip(10,"تباعد الأسطر في العربي ١.٨+"),ruleChip(11,"ممنوع تباعد الحروف والكابيتال"),ruleChip(12,"Amiri للعناوين بس"),ruleChip(4,"طول السطر ٤٥–٩٠ حرف"),ruleChip(70,"الكشيدة لتمديد العنوان")].join("");
+renderText();
+
+/* ===== نص القواعد المختصر (للعرض جوه الأداة) ===== */
+var RULETEXT={
+ 2:"النص الأساسي ١٥–٢٥px على الشاشة",4:"طول السطر ٤٥–٩٠ حرف",5:"العنوان ١٨٠–٢٠٠٪ والمساند ١٣٠–١٥٠٪",
+ 7:"خطين بالكتير ومن تصنيفين مختلفين",8:"محاذاة على محور واحد",10:"تباعد الأسطر العربي ١.٨+",
+ 11:"ممنوع تباعد الحروف والكابيتال في العربي",12:"Amiri للعناوين الكبيرة بس",23:"شبكة السطور: مضاعفات التباعد",
+ 24:"هامش ٥–٨٪ من العرض",25:"كسر واحد منظم",26:"الهرمية: حجم + تغميق + قرب",37:"اختبار ١٠٠×١٠٠ بكسل",
+ 39:"تسليم الطبع: CMYK وbleed و300dpi",40:"الخامة جزء من الهوية",48:"اختبار ٢٥٪ + ضباب ٣px",
+ 50:"توزيع ٦٠/٣٠/١٠",53:"تباين ٤.٥:١ للنص و٣:١ للكبير",54:"سيب لون محايد للتنفس",
+ 61:"أبيض ناصع على أسود مقفول",62:"تلات طبقات عمق",63:"دايرة بتعمل بؤرة",64:"النص يدخل جوه الصورة",
+ 65:"ريم لايت بدل الظل الأسود",66:"شعار واحد وصف رعاة بقاعدة واحدة",67:"ممنوع فلير بلا مصدر ضوء",
+ 68:"الثمنيل: الشخص شمال والنص يمين",70:"الكشيدة لتمديد العنوان العربي",74:"قالب برومبت ٨ بنود",76:"مقاسات المدرسين ٢٠٠٠×٢٥٠٠"
+};
+
+/* ===== بروبتاتي ===== */
+var pState=S.get("prompt",{});
+function fillSelect(id,opts){
+ var el=$("#"+id);if(!el)return;
+ el.innerHTML=opts.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join("");
+ if(pState[id])el.value=pState[id];
+ el.onchange=function(){pState[id]=el.value;S.set("prompt",pState)};
+}
+Object.keys(POPTS).forEach(function(k){fillSelect(k,POPTS[k])});
+function pv(id){var el=$("#"+id);return el?el.value:""}
+function buildPrompt(){
+ var parts=[];
+ parts.push("Professional "+pv("pType").replace("poster","social media poster").replace("thumb","YouTube thumbnail").replace("cover","book cover")+" photograph.");
+ parts.push("Subject: "+pv("pPerson")+", "+pv("pPose")+", positioned "+pv("pWhere")+", "+pv("pAngle")+", "+pv("pGaze")+".");
+ parts.push("Lighting: "+pv("pLight")+".");
+ parts.push("Background: "+pv("pBg")+".");
+ parts.push("Color palette: "+pv("pColors")+".");
+ parts.push("Framing: "+pv("pFrame")+".");
+ parts.push("Mood: "+pv("pMood")+".");
+ parts.push("Composition: keep a large clean area of background for an Arabic headline and subtitle; the subject must not cover that area.");
+ parts.push("Aspect ratio "+pv("pRatio")+".");
+ parts.push("Photorealistic, 50mm lens, natural skin texture, sharp focus on the eyes, professional color grading, high detail.");
+ parts.push("No text, no letters, no numbers, no watermark, no logos, no frames inside the image.");
+ return parts.join(" ");
+}
+$("#pGen").onclick=function(){
+ $("#pOut").value=buildPrompt();
+ $("#pName").value=$("#pName").value||"برومبت "+new Date().toLocaleDateString("ar-EG");
+};
+$("#pCopy").onclick=function(){var t=$("#pOut").value;if(!t)t=buildPrompt(),$("#pOut").value=t;copyText(t)};
+function renderPrompts(){
+ var list=S.get("prompts",[]);
+ if(!list.length){$("#pList").innerHTML='<div class="note" style="margin:0">لسه مفيش برومبت محفوظ. ولّد واحد واضغط «احفظ في المتصفح».</div>';return}
+ $("#pList").innerHTML=list.map(function(p,i){
+  return '<div class="spec" style="display:block"><span style="font-size:12.5px"><b style="color:var(--gold2)">'+esc(p.name)+'</b> <small style="color:var(--m)">'+esc(p.ts)+'</small></span>'+
+  '<div class="chips" style="margin:6px 0 0"><button class="btn mini ghost" type="button" data-use="'+i+'">استخدم</button><button class="btn mini ghost" type="button" data-cp="'+i+'">انسخ</button><button class="btn mini ghost" type="button" data-rm="'+i+'" style="border-color:#8A3A48;color:#E2566B">امسح</button></div></div>';
+ }).join("");
+ $$("#pList [data-use]").forEach(function(b){b.onclick=function(){var p=S.get("prompts",[])[+b.dataset.use];if(p){$("#pOut").value=p.text;$("#pName").value=p.name;toast("تحمّل — عدّله واحفظه من جديد")}}});
+ $$("#pList [data-cp]").forEach(function(b){b.onclick=function(){var p=S.get("prompts",[])[+b.dataset.cp];if(p)copyText(p.text)}});
+ $$("#pList [data-rm]").forEach(function(b){b.onclick=function(){var l=S.get("prompts",[]);l.splice(+b.dataset.rm,1);S.set("prompts",l);renderPrompts()}});
+}
+$("#pSave").onclick=function(){
+ var t=$("#pOut").value||buildPrompt();$("#pOut").value=t;
+ var name=($("#pName").value||"").trim()||("برومبت "+new Date().toLocaleDateString("ar-EG"));
+ var l=S.get("prompts",[]);
+ l.unshift({name:name,text:t,ts:new Date().toLocaleDateString("ar-EG")+" "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})});
+ S.set("prompts",l);renderPrompts();toast("اتحفظ في المتصفح");
+};
+$("#pExport").onclick=function(){
+ var l=S.get("prompts",[]);
+ if(!l.length){toast("مفيش حاجة تتصدّر");return}
+ var blob=new Blob([JSON.stringify(l,null,2)],{type:"application/json"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dastour2-prompts.json";
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+ toast("نزل ملف البروبتات");
+};
+$("#pImport").onchange=function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var d=JSON.parse(r.result);
+   if(!Array.isArray(d))throw new Error("bad");
+   var clean=d.filter(function(x){return x&&typeof x.text==="string"}).map(function(x){return {name:String(x.name||"برومبت مستورد").slice(0,80),text:String(x.text).slice(0,4000),ts:String(x.ts||"")}});
+   var l=clean.concat(S.get("prompts",[])).slice(0,200);
+   S.set("prompts",l);renderPrompts();toast("اتضاف "+clean.length+" برومبت");
+  }catch(e){toast("الملف مش بروبتات دستور ٢")}
+  $("#pImport").value="";
+ };
+ r.readAsText(f);
+};
+renderPrompts();
+
+/* ===== القياس: التباين ===== */
+function hex2rgb(h){
+ h=String(h).trim().replace("#","");
+ if(h.length===3)h=h.split("").map(function(c){return c+c}).join("");
+ if(!/^[0-9a-fA-F]{6}$/.test(h))return null;
+ return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+}
+function rgb2hex(a){return "#"+a.map(function(v){return ("0"+Math.max(0,Math.min(255,Math.round(v))).toString(16)).slice(-2)}).join("").toUpperCase()}
+function lum(hex){
+ var c=hex2rgb(hex);if(!c)return null;
+ var a=c.map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});
+ return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];
+}
+function ratio(a,b){var l1=lum(a),l2=lum(b);if(l1===null||l2===null)return null;var hi=Math.max(l1,l2),lo=Math.min(l1,l2);return (hi+0.05)/(lo+0.05)}
+function mix(hex,target,t){
+ var a=hex2rgb(hex),b=hex2rgb(target);if(!a||!b)return hex;
+ return rgb2hex(a.map(function(v,i){return v+(b[i]-v)*t}));
+}
+function nearestPass(fg,bg,need){
+ var dirs=["#FFFFFF","#000000"],out=[];
+ dirs.forEach(function(t){
+  for(var i=1;i<=50;i++){var c=mix(fg,t,i/50);var r=ratio(c,bg);if(r&&r>=need){out.push(c);break}}
+ });
+ return out;
+}
+function renderContrast(){
+ var fg=$("#cFgHex").value,bg=$("#cBgHex").value;
+ if(!hex2rgb(fg))fg="#FDFEFE";if(!hex2rgb(bg))bg="#3B0111";
+ $("#cFg").value=fg;$("#cBg").value=bg;
+ var r=ratio(fg,bg);
+ var html="";
+ if(r===null){html='<div class="spec"><span>اكتب كود لون سليم زي #3B0111</span></div>'}
+ else{
+  var okN=r>=4.5,okL=r>=3,okAAA=r>=7;
+  html+='<div class="spec"><span>النسبة</span><b style="color:'+(okN?"var(--ok)":(okL?"var(--gold2)":"var(--bad)"))+'">'+Math.round(r*100)/100+' : 1</b></div>'+
+   '<div class="spec"><span>نص عادي (AA ≥ ٤.٥:١)</span><b class="'+(okN?"ok":"bad")+'">'+(okN?"ناجح":"راسب")+'</b></div>'+
+   '<div class="spec"><span>نص كبير ٢٤px أو ١٨.٦٦px عريض (AA ≥ ٣:١)</span><b class="'+(okL?"ok":"bad")+'">'+(okL?"ناجح":"راسب")+'</b></div>'+
+   '<div class="spec"><span>AAA (≥ ٧:١)</span><b class="'+(okAAA?"ok":"bad")+'">'+(okAAA?"ناجح":"راسب")+'</b></div>';
+  if(!okN){
+   var need=4.5,np=nearestPass(fg,bg,need);
+   html+='<div class="note">أقرب درجة ناجحة لنفس اللون: '+(np.length?np.map(function(c){return '<a href="#" data-setfg="'+c+'" style="color:var(--gold2);direction:ltr;display:inline-block">'+c+'</a>'}).join(" أو "):"مفيش — غيّر الخلفية")+'</div>';
+  }
+ }
+ $("#cOut").innerHTML=html;
+ $("#cPrev").style.background=bg;$("#cPrev").style.color=fg;
+ $("#cPrev").innerHTML='<div style="font-size:22px;font-weight:900;line-height:1.3">عنوان على الخلفية</div><div style="font-size:14px;line-height:1.9;margin-top:6px">نص عادي بنفس اللونين — كده هيبان على شاشة الموبايل؟</div>';
+ $$("#cOut [data-setfg]").forEach(function(a){a.onclick=function(e){e.preventDefault();$("#cFgHex").value=a.dataset.setfg;renderContrast()}});
+ S.set("contrast",{fg:fg,bg:bg});
+}
+$("#cFg").oninput=function(){$("#cFgHex").value=this.value.toUpperCase();renderContrast()};
+$("#cBg").oninput=function(){$("#cBgHex").value=this.value.toUpperCase();renderContrast()};
+$("#cFgHex").oninput=renderContrast;
+$("#cBgHex").oninput=renderContrast;
+
+/* ===== القياس: الشبكة ===== */
+function renderGrid(){
+ var W=+$("#gW").value||1080,H=+$("#gH").value||1350,cols=+$("#gCol").value||12,mp=+$("#gM").value||6,g=+$("#gG").value||16;
+ var margin=Math.round(W*mp/100),active=W-2*margin,col=Math.round((active-g*(cols-1))/cols);
+ $("#gOut").innerHTML='<div class="spec"><span>الهامش</span><b>'+px(margin)+' ('+mp+'٪)</b></div>'+
+  '<div class="spec"><span>المساحة النشطة</span><b>'+px(active)+' × '+px(H-2*margin)+'</b></div>'+
+  '<div class="spec"><span>عرض العمود ('+cols+' عمود)</span><b>'+px(col)+'</b></div>'+
+  '<div class="spec"><span>الجوتر</span><b>'+px(g)+'</b></div>'+
+  '<div class="spec"><span>مركز الرؤية</span><b>'+Math.round(W/2)+' , '+Math.round(H*0.45)+'</b></div>'+
+  (mp<5||mp>8?'<div class="warn">الهامش '+mp+'٪ برة نطاق ٥–٨٪ (قاعدة ٢٤). على '+W+'px يعني '+Math.round(W*0.05)+' لـ '+Math.round(W*0.08)+'px.</div>':'');
+ var box=$("#gPrev"),bw=box.clientWidth||300;
+ var sx=bw/W,sh=Math.round(H*sx);
+ box.style.height=Math.min(320,Math.max(110,sh))+"px";
+ var H2=Math.min(320,Math.max(110,sh));
+ var py=H2/H,pxx=bw/W;
+ var h='<div class="mgn" style="left:'+(margin*pxx)+'px;right:'+(margin*pxx)+'px;top:'+(margin*py)+'px;bottom:'+(margin*py)+'px"></div>';
+ for(var i=0;i<cols;i++){
+  var left=(margin+i*(col+g))*pxx;
+  h+='<div class="col" style="left:'+left+'px;width:'+(col*pxx)+'px"></div>';
+ }
+ h+='<div class="vc" style="top:'+(H*0.45*py)+'px"></div>';
+ box.innerHTML=h;
+ S.set("grid",{W:W,H:H,cols:cols,m:mp,g:g});
+}
+["gW","gH","gM","gG"].forEach(function(id){var el=$("#"+id);if(el)el.oninput=renderGrid});
+$("#gCol").onchange=renderGrid;
+
+/* ===== سعّر شغلك ===== */
+var wState=S.get("price",{hours:8,rate:150,extras:[{n:"تصوير",p:0}],disc:0,tax:0,project:"",client:"",notes:"",
+ packs:[{n:"أساسي",h:4,r:150},{n:"متوسط",h:8,r:150},{n:"كامل",h:16,r:150}]});
+function num(v){v=parseFloat(v);return isNaN(v)?0:v}
+function priceOf(){
+ var hours=num($("#wHours").value),rate=num($("#wRate").value);
+ var labor=hours*rate,extras=0;
+ $$("#wExtras [data-ex-p]").forEach(function(inp){extras+=num(inp.value)});
+ var sub=labor+extras,disc=sub*num($("#wDisc").value)/100,taxable=sub-disc,tax=taxable*num($("#wTax").value)/100,total=taxable+tax;
+ return {hours:hours,rate:rate,labor:labor,extras:extras,sub:sub,disc:disc,taxable:taxable,tax:tax,total:total};
+}
+function renderExtras(){
+ $("#wExtras").innerHTML=wState.extras.map(function(e,i){
+  return '<div class="chips" style="align-items:center;margin-bottom:6px"><input data-ex-n="'+i+'" value="'+esc(e.n)+'" placeholder="اسم البند" style="width:56%;margin:0"><input data-ex-p="'+i+'" type="number" value="'+e.p+'" inputmode="decimal" placeholder="سعر" style="width:32%;margin:0"><button class="btn mini ghost" type="button" data-ex-rm="'+i+'" style="border-color:#8A3A48;color:#E2566B">×</button></div>';
+ }).join("");
+ $$("#wExtras [data-ex-n]").forEach(function(inp){inp.oninput=function(){wState.extras[+inp.dataset.exN].n=inp.value;savePrice()}});
+ $$("#wExtras [data-ex-p]").forEach(function(inp){inp.oninput=function(){wState.extras[+inp.dataset.exP].p=num(inp.value);savePrice();renderPrice()}});
+ $$("#wExtras [data-ex-rm]").forEach(function(b){b.onclick=function(){wState.extras.splice(+b.dataset.exRm,1);savePrice();renderExtras();renderPrice()}});
+}
+function renderPacks(){
+ $("#wPacks").innerHTML=wState.packs.map(function(p,i){
+  return '<div class="chips" style="align-items:center;margin-bottom:6px"><input data-pk-n="'+i+'" value="'+esc(p.n)+'" style="width:34%;margin:0"><input data-pk-h="'+i+'" type="number" value="'+p.h+'" inputmode="decimal" placeholder="ساعات" style="width:22%;margin:0"><input data-pk-r="'+i+'" type="number" value="'+p.r+'" inputmode="decimal" placeholder="سعر الساعة" style="width:24%;margin:0"><button class="btn mini ghost" type="button" data-pk-use="'+i+'">استخدم</button></div>'+
+  '<div class="note" style="margin:-2px 0 8px">'+esc(p.n)+': '+fmt(p.h*p.r)+' ج.م</div>';
+ }).join("");
+ $$("#wPacks [data-pk-n]").forEach(function(inp){inp.oninput=function(){wState.packs[+inp.dataset.pkN].n=inp.value;savePrice();renderPacks()}});
+ $$("#wPacks [data-pk-h]").forEach(function(inp){inp.oninput=function(){wState.packs[+inp.dataset.pkH].h=num(inp.value);savePrice();renderPacks()}});
+ $$("#wPacks [data-pk-r]").forEach(function(inp){inp.oninput=function(){wState.packs[+inp.dataset.pkR].r=num(inp.value);savePrice();renderPacks()}});
+ $$("#wPacks [data-pk-use]").forEach(function(b){b.onclick=function(){var p=wState.packs[+b.dataset.pkUse];$("#wHours").value=p.h;$("#wRate").value=p.r;savePrice();renderPrice();toast("اتحطت الباقة في الحاسبة")}});
+}
+function savePrice(){
+ wState.hours=num($("#wHours").value);wState.rate=num($("#wRate").value);
+ wState.disc=num($("#wDisc").value);wState.tax=num($("#wTax").value);
+ wState.project=$("#qProject").value;wState.client=$("#qClient").value;wState.notes=$("#qNotes").value;
+ S.set("price",wState);
+}
+function renderPrice(){
+ var p=priceOf();
+ $("#wOut").innerHTML='<div class="spec"><span>الشغل ('+fmt(p.hours)+' ساعة × '+fmt(p.rate)+')</span><b>'+fmt(p.labor)+' ج.م</b></div>'+
+  '<div class="spec"><span>بنود إضافية</span><b>'+fmt(p.extras)+' ج.م</b></div>'+
+  '<div class="spec"><span>الإجمالي قبل الخصم</span><b>'+fmt(p.sub)+' ج.م</b></div>'+
+  '<div class="spec"><span>خصم</span><b>−'+fmt(p.disc)+' ج.م</b></div>'+
+  '<div class="spec"><span>ضريبة</span><b>+'+fmt(p.tax)+' ج.م</b></div>'+
+  '<div class="spec"><span style="font-weight:700">الإجمالي</span><b style="font-size:16px">'+fmt(p.total)+' ج.م</b></div>'+
+  '<div class="note">سعر الساعة اللي بيطلع منه رقم مش واقعي غالبًا هو المشكلة، مش الحاسبة: احسب ساعاتك الحقيقية (بما فيها المراجعات) قبل ما تسعّر.</div>';
+ var rows='<div class="srow"><span>الشغل: '+fmt(p.hours)+' ساعة × '+fmt(p.rate)+' ج.م</span><span>'+fmt(p.labor)+' ج.م</span></div>';
+ $$("#wExtras [data-ex-n]").forEach(function(inp,i){
+  var pr=$$("#wExtras [data-ex-p]")[i];
+  if(inp.value.trim())rows+='<div class="srow"><span>'+esc(inp.value)+'</span><span>'+fmt(num(pr?pr.value:0))+' ج.م</span></div>';
+ });
+ if(p.disc>0)rows+='<div class="srow"><span>خصم '+fmt(num($("#wDisc").value))+'٪</span><span>−'+fmt(p.disc)+' ج.م</span></div>';
+ if(p.tax>0)rows+='<div class="srow"><span>ضريبة '+fmt(num($("#wTax").value))+'٪</span><span>+'+fmt(p.tax)+' ج.م</span></div>';
+ var today=new Date().toLocaleDateString("ar-EG");
+ $("#qSheet").innerHTML='<div class="sheet"><h3>عرض سعر</h3><div class="mut">'+(($("#qProject").value||"").trim()||"اسم المشروع")+' · '+today+'</div>'+
+  '<div class="mut" style="margin-bottom:8px">العميل: '+(($("#qClient").value||"").trim()||"—")+'</div>'+rows+
+  '<div class="tot"><span>الإجمالي</span><span>'+fmt(p.total)+' ج.م</span></div>'+
+  ((($("#qNotes").value||"").trim())?'<div class="mut" style="margin-top:8px">'+esc($("#qNotes").value)+'</div>':'')+
+  '<div class="mut" style="margin-top:10px">دستور ٢ · عرض سعر مبدئي</div></div>';
+}
+["wHours","wRate","wDisc","wTax","qProject","qClient","qNotes"].forEach(function(id){
+ var el=$("#"+id);if(el){el.oninput=function(){savePrice();renderPrice()}}
+});
+$("#wAdd").onclick=function(){wState.extras.push({n:"",p:0});savePrice();renderExtras();renderPrice()};
+$("#qPrint").onclick=function(){
+ $("#printArea").innerHTML=$("#qSheet").innerHTML;
+ window.print();
+};
+$("#qCopy").onclick=function(){
+ var p=priceOf();
+ var lines=["عرض سعر — "+($("#qProject").value||"مشروع"),"العميل: "+($("#qClient").value||"—"),"التاريخ: "+new Date().toLocaleDateString("ar-EG"),""];
+ lines.push("الشغل: "+fmt(p.hours)+" ساعة × "+fmt(p.rate)+" = "+fmt(p.labor)+" ج.م");
+ $$("#wExtras [data-ex-n]").forEach(function(inp,i){var pr=$$("#wExtras [data-ex-p]")[i];if(inp.value.trim())lines.push(inp.value+": "+fmt(num(pr?pr.value:0))+" ج.م")});
+ if(p.disc>0)lines.push("خصم "+fmt(num($("#wDisc").value))+"٪: −"+fmt(p.disc)+" ج.م");
+ if(p.tax>0)lines.push("ضريبة "+fmt(num($("#wTax").value))+"٪: +"+fmt(p.tax)+" ج.م");
+ lines.push("","الإجمالي: "+fmt(p.total)+" ج.م");
+ if(($("#qNotes").value||"").trim())lines.push("",$("#qNotes").value);
+ copyText(lines.join("\n"));
+};
+
+/* ===== التهيئة ===== */
+(function init(){
+ var c=S.get("contrast",null);
+ if(c){$("#cFgHex").value=c.fg;$("#cBgHex").value=c.bg}
+ var g=S.get("grid",null);
+ if(g){$("#gW").value=g.W;$("#gH").value=g.H;$("#gCol").value=String(g.cols);$("#gM").value=g.m;$("#gG").value=g.g}
+ $("#wHours").value=wState.hours;$("#wRate").value=wState.rate;$("#wDisc").value=wState.disc;$("#wTax").value=wState.tax;
+ $("#qProject").value=wState.project||"";$("#qClient").value=wState.client||"";$("#qNotes").value=wState.notes||"";
+ renderExtras();renderPacks();renderPrice();renderContrast();renderGrid();
+ $("#wipe").onclick=function(){
+  if(!window.confirm("هتمسح كل حاجة محفوظة في المتصفح: البروبتات، وآخر قيم الأدوات. متأكد؟"))return;
+  ["design","text","prompt","prompts","contrast","grid","price"].forEach(function(k){S.del(k)});
+  location.reload();
+ };
+ showTab((location.hash||"").replace("#","")||"home");
+})();
+</script>
+</body>
+</html>
