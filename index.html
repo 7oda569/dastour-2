@@ -363,7 +363,7 @@ function renderDesignChips(){
  $("#dCats").innerHTML=CATS.map(function(c){return '<button class="chip'+(c.k===dState.cat?" on":"")+'" type="button" data-cat="'+c.k+'">'+esc(c.n)+'</button>'}).join("");
  var cat=dCat();
  if(cat.sizes.indexOf(dState.size)<0)dState.size=cat.sizes[0];
- $("#dSizes").innerHTML=cat.sizes.map(function(s){return '<button class="chip'+(s===dState.size?" on":"")+'" type="button" data-size="'+esc(s)+'">'+esc(s)+'</button>'}).join("");
+ $("#dSizes").innerHTML=cat.sizes.map(function(s){return '<button class="chip'+(s===dState.size?" on":"")+'" type="button" dir="ltr" data-size="'+esc(s)+'">'+esc(s)+'</button>'}).join("");
  $("#dMode").innerHTML=Object.keys(MODES).map(function(k){return '<option value="'+k+'"'+(k===dState.mode?" selected":"")+'>'+MODES[k].n+' — '+MODES[k].note+'</option>'}).join("");
  $("#dPpi").value=String(dState.ppi);
  $$("#dCats [data-cat]").forEach(function(b){b.onclick=function(){dState.cat=b.dataset.cat;dState.mode=dCat().mode;S.set("design",dState);renderDesignChips();designCompute()}});
