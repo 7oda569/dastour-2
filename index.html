@@ -2090,5 +2090,90 @@ $$("#trType [data-tr]").forEach(function(b){b.onclick=function(){TR.type=b.datas
  showTab((location.hash||"").replace("#","")||"home");
 })();
 </script>
+
+<!-- ===== قارئ البريف (أداة مستقلة: 7oda569.github.io/brief-reader) — إضافة معزولة، مش بتلمس كود دستور ٢ ===== -->
+<style>
+#brfBtn{position:fixed;inset-inline-start:14px;bottom:14px;z-index:99998;background:#C8913E;color:#2A000C;border:0;border-radius:999px;padding:11px 16px;font:700 13px Cairo,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+#brfWrap{position:fixed;inset:0;z-index:99999;background:rgba(20,0,7,.72);display:none;overflow:auto;padding:16px}
+#brfWrap.on{display:block}
+#brfBox{max-width:520px;margin:0 auto;background:#3B0111;color:#FDFEFE;border:1px solid rgba(200,145,62,.4);border-radius:16px;padding:14px;font-family:Cairo,system-ui,sans-serif;font-size:14px;line-height:1.8;direction:rtl}
+#brfBox h3{margin:0 0 6px;font-size:17px;color:#C8913E}
+#brfBox textarea{width:100%;min-height:80px;background:#2A000C;color:#FDFEFE;border:1px solid rgba(200,145,62,.35);border-radius:10px;padding:9px;font:inherit;font-size:13px}
+#brfBox .brow2{display:flex;gap:8px;margin-top:8px}
+#brfBox button{flex:1;border:0;border-radius:10px;padding:10px;font:700 13px inherit;cursor:pointer}
+#brfGo{background:#C8913E;color:#2A000C}
+#brfClose{background:transparent;color:#E3B978;border:1px solid rgba(200,145,62,.4)!important}
+#brfOut{margin-top:10px;font-size:12.5px}
+#brfOut .btitle{font-size:15px;font-weight:700;margin-bottom:4px}
+#brfOut .bsub{color:#C9A9A9;font-size:11px;margin-bottom:8px}
+#brfOut .bsec{border:1px solid rgba(200,145,62,.25);border-radius:10px;padding:8px 10px;margin-bottom:7px;background:#4A0016}
+#brfOut .bsec h4{margin:0 0 4px;font-size:12.5px;color:#E3B978}
+#brfOut .brow{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(200,145,62,.15)}
+#brfOut .bk{color:#C9A9A9;font-size:11.5px;flex:0 0 40%}
+#brfOut .bv{flex:1;text-align:left;font-size:12px}
+#brfOut .bv small{display:block;color:#C8913E;font-size:9.5px}
+#brfOut .brule{display:flex;gap:6px;padding:3px 0;font-size:11.5px}
+#brfOut .brn{background:#C8913E;color:#2A000C;border-radius:5px;padding:0 5px;font-size:10px}
+#brfOut ol{padding-inline-start:18px;margin:4px 0}
+#brfOut li{font-size:11.5px;margin-bottom:2px}
+#brfOut .st{font-size:11px;color:#C9A9A9;margin-bottom:6px}
+#brfOut .bq{background:rgba(200,145,62,.14);border:1px solid #C8913E;border-radius:9px;padding:7px 9px;font-size:12px;margin-bottom:7px}
+</style>
+<button id="brfBtn" type="button">✎ اقرأ بريف</button>
+<div id="brfWrap"><div id="brfBox">
+  <h3>قارئ البريف</h3>
+  <div style="font-size:11.5px;color:#C9A9A9;margin-bottom:8px">اكتب بريف التصميم بكلامك → مواصفات كاملة بقواعد «الدستور». الأداة الكاملة: <a href="https://7oda569.github.io/brief-reader/" target="_blank" rel="noopener" style="color:#E3B978">brief-reader ↗</a></div>
+  <textarea id="brfIn" placeholder="مثال: بوستر ماتش كورة، ١٠٨٠×١٣٥٠، الأهلي ضد الزمالك، على فيسبوك"></textarea>
+  <div class="brow2"><button id="brfGo" type="button">اقرأ</button><button id="brfClose" type="button">قفل</button></div>
+  <div id="brfOut"></div>
+</div></div>
+<script src="https://7oda569.github.io/brief-reader/brief-engine.js?v=3"></script>
+<script type="module">
+  try {
+    const m = await import("https://7oda569.github.io/brief-reader/kilo-client.js?v=3");
+    const kilo = m.createKilo();
+    if (window.BriefEngine) {
+      window.BriefEngine.ModelLayer.ask = async function (text) {
+        const t0 = Date.now();
+        try {
+          const r = await kilo.askJSON({ system: "You read design briefs. Reply with valid JSON only.", user: window.BriefEngine.ModelLayer.prompt(text), max_tokens: 1200 });
+          return { ok: true, json: r.data, model: r.meta.model, ms: Date.now() - t0 };
+        } catch (e) { return { ok: false, error: String((e && e.message) || e), ms: Date.now() - t0 }; }
+      };
+    }
+  } catch (e) { console.warn("kilo", e); }
+</script>
+<script>
+(function(){
+  var RULES=null;
+  fetch("https://7oda569.github.io/brief-reader/brief-rules.json?v=3").then(function(r){return r.json();}).then(function(d){RULES=d.rules;}).catch(function(){});
+  var btn=document.getElementById("brfBtn"), wrap=document.getElementById("brfWrap"), out=document.getElementById("brfOut");
+  btn.onclick=function(){ wrap.classList.add("on"); };
+  document.getElementById("brfClose").onclick=function(){ wrap.classList.remove("on"); };
+  wrap.addEventListener("click", function(e){ if(e.target===wrap) wrap.classList.remove("on"); });
+  document.getElementById("brfGo").onclick=async function(){
+    var t=document.getElementById("brfIn").value.trim();
+    if(!t){ out.innerHTML='<div class="st">اكتب البريف الأول.</div>'; return; }
+    if(!RULES){ out.innerHTML='<div class="st">القواعد لسه بتحمّل… دوس تاني بعد ثانية.</div>'; return; }
+    out.innerHTML='<div class="st">بقرأ…</div>';
+    var res;
+    try { res = await window.BriefEngine.runAsync(t, RULES); }
+    catch(e){ var p=window.BriefEngine.parse(t); res={p:p,spec:window.BriefEngine.build(p,RULES),source:"rules",error:String(e)}; }
+    var s=res.spec;
+    var bar = res.source==="model" ? ("الرد جه من الموديل: "+s.model+" · "+s.modelMs+"ms — والقواعد حسبت وفحصت") : ("الرد من القواعد"+(res.error?" — الموديل مردّش: "+res.error:""));
+    var html='<div class="st">'+bar+'</div>';
+    if(s.question) html+='<div class="bq"><b>سؤال واحد:</b> '+s.question+'</div>';
+    s.sections.forEach(function(sec,i){
+      html+='<div class="bsec"><h4>'+(i+1)+' · '+sec.h+'</h4>';
+      sec.rows.forEach(function(r){ html+='<div class="brow"><div class="bk">'+r.k+'</div><div class="bv">'+r.v+(r.src?'<small>'+r.src+'</small>':'')+'</div></div>'; });
+      html+='</div>';
+    });
+    if(s.rules.length){ html+='<div class="bsec"><h4>قواعد المكتبة ('+s.rules.length+')</h4>'; s.rules.forEach(function(r){ html+='<div class="brule"><span class="brn">'+r.n+'</span><span>'+r.t+'</span></div>'; }); html+='</div>'; }
+    html+='<div class="bsec"><h4>خطوات بيكسلز</h4><ol>'+s.steps.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></div>';
+    out.innerHTML=html;
+  };
+})();
+</script>
+
 </body>
 </html>
